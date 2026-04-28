@@ -1,0 +1,51 @@
+new_name,old_name,stage_detailed,tank,st_num,stage,tpf,hpf,st_num_heatmap,tankst_num,names_on_HPC
+AD_01,2_S24,Adult coral,AD1,31,AD,A,A hpf,31,p31,A01
+AD_02,7_S25,Adult coral,AD2,31,AD,A,A hpf,31,p31,A02
+AD_101,A0_S1,unfertilised eggs ,A,0,UO,0,0 hpf,0,A0,A03
+AD_102,A10_S10,108 hpf planulae,A,10,CSP,108,108 hpf,10,A10,A04
+AD_103,A11_S11,114 hpf planulae,A,11,CSP,114,114 hpf,-1,A11,A05
+AD_104,A12_S12,120 hpf planulae,A,12,CSP,120,120 hpf,12,A12,A06
+AD_105,A13_S13,126 hpf planulae,A,13,CSP,126,126 hpf,13,A13,A07
+AD_106,A2_S2,4 cell ,A,2,4 C,2,2 hpf,2,A2,A08
+AD_116,A3_S3,5 hpf 64 cell,A,3,64 C,5,5 hpf,3,A3,A09
+AD_118,A4_S4,13 hpf prawnchip ,A,4,PC,13,13 hpf,4,A4,A10
+AD_119,A5_S5,23 hpf donut ,A,5,D,23,23 hpf,5,A5,A11
+AD_120,A6_S6,45 hpf pear ,A,6,EP,45,45 hpf,6,A6,A12
+AD_121,A7_S7,69 hpf planulae ,A,7,LP,69,69 hpf,7,A7,A13
+AD_122,A8_S8,96 hpf swimming planulae,A,8,SP,96,96 hpf,8,A8,A14
+AD_123,A9_S9,102 hpf planulae ,A,9,SP,102,102 hpf,9,A9,A15
+AD_124,B0_S14,unfertilised eggs ,B,0,UO,0,0 hpf,0,B0,A16
+AD_125,B10_S23,108 hpf planulae,B,10,CSP,108,108 hpf,10,B10,A17
+AD_126,B11_S24,114 hpf planulae,B,11,CSP,114,114 hpf,-1,B11,A18
+AD_127,B12_S25,120 hpf planulae ,B,12,CSP,120,120 hpf,12,B12,A19
+AD_128,B13_S1,126 hpf planulae,B,13,CSP,126,126 hpf,13,B13,A20
+AD_129,B2_S15,4 cell,B,2,4 C,2,2 hpf,2,B2,A21
+AD_139,B3_S16,5 hpf 64 cell,B,3,64 C,5,5 hpf,3,B3,A22
+AD_141,B4_S17,13 hpf prawnchip ,B,4,PC,13,13 hpf,4,B4,A23
+AD_142,B5_S18,23 hpf donut ,B,5,D,23,23 hpf,5,B5,A24
+AD_143,B6_S19,45 hpf pear ,B,6,EP,45,45 hpf,6,B6,A25
+AD_144,B7_S20,69 hpf planulae ,B,7,LP,69,69 hpf,7,B7,A26
+AD_145,B8_S21,96 hpf swimming planulae,B,8,SP,96,96 hpf,8,B8,A27
+AD_146,B9_S22,102 hpf planulae ,B,9,SP,102,102 hpf,9,B9,A28
+AD_147,C0_S2,unfertilised eggs ,C,0,UO,0,0 hpf,0,C0,A29
+AD_148,C10_S11,108 hpf planulae,C,10,CSP,108,108 hpf,10,C10,A30
+AD_149,C11_S12,114 hpf planulae,C,11,CSP,114,114 hpf,-1,C11,A31
+AD_150,C12_S13,120 hpf planulae,C,12,CSP,120,120 hpf,12,C12,A32
+AD_151,C13_S14,126 hpf planulae,C,13,CSP,126,126 hpf,13,C13,A33
+AD_152,C2_S3,4 cell ,C,2,4 C,2,2 hpf,2,C2,A34
+AD_162,C3_S4,5 hpf 64 cell ,C,3,64 C,5,5 hpf,3,C3,A35
+AD_164,C4_S5,13 hpf prawnchip ,C,4,PC,13,13 hpf,4,C4,A36
+AD_165,C5_S6,23 hpf donut ,C,5,D,23,23 hpf,5,C5,A37
+AD_166,C6_S7,45 hpf pear ,C,6,EP,45,45 hpf,6,C6,A38
+AD_167,C7_S8,69 hpf planulae ,C,7,LP,69,69 hpf,7,C7,A39
+AD_168,C8_S9,96 hpf swimming planulae,C,8,SP,96,96 hpf,8,C8,A40
+AD_169,C9_S10,102 hpf planulae ,C,9,SP,102,102 hpf,9,C9,A41
+AD_42,st21_S15,10 m,ST,21, 00:10,10 m, 00:10 hpCCA,21,ST21,A42
+AD_43,st22_S16,25 m,ST,22, 00:25,25 m, 00:25 hpCCA,22,ST22,A43
+AD_44,st23_S17,40 m,ST,23, 00:40,40 m, 00:40 hpCCA,23,ST23,A44
+AD_45,st24_S18,53 m,ST,24, 00:53,55 m, 00:53 hpCCA,24,ST24,A45
+AD_46,st25_S19,68 m,ST,25, 01:08,68 m, 01:08 hpCCA,25,ST25,A46
+AD_47,st26_S20,90 m,ST,26, 01:30,90 m, 01:30 hpCCA,26,ST26,A47
+AD_48,st27_S21,120 m,ST,27, 02:00,120 m, 02:00 hpCCA,27,ST27,A48
+AD_49,st29_S22,12 h,ST,29, 12:00,12 h, 12:00 hpCCA,29,ST29,A49
+AD_50,st30_S23,24 h,ST,30, 24:00,24 h, 24:00 hpCCA,30,ST30,A50
