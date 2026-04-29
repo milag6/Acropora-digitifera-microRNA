@@ -89,6 +89,8 @@ contr.matrix <- makeContrasts(
 )
 
 v2 <- voom(dge_norm, design_all2, plot = FALSE)
+# Tank was again used as the blocking factor so the RNA stage contrasts were
+# estimated after accounting for within-tank correlation.
 dupCor <- duplicateCorrelation(v2, design_all2, block = RNA_SEQ_metadata$tank)
 
 vfit2 <- lmFit(
@@ -136,6 +138,8 @@ genes_to_plot <- c(
   "XM_015911912.1"
 )
 
+# The published RNA heatmap used this final hand-picked gene subset rather than
+# every significant transcript from the model output.
 subset_mat <- f_test_sigfor_heatmap_z_mat[rownames(f_test_sigfor_heatmap_z_mat) %in% genes_to_plot, , drop = FALSE]
 ```
 

@@ -30,6 +30,8 @@ rownames(AD_mRNA_norm) <- rownames(AD_RNA_SEQ_counts)
 colnames(AD_mRNA_norm) <- colnames(AD_RNA_SEQ_counts)
 AD_mRNA_norm <- as.data.frame(AD_mRNA_norm)
 
+# The developmental version keeps only the early-stage columns used in the main
+# paper figure and drops the later stages from both matrices.
 AD_miRNA_norm <- AD_miRNA_norm |>
   dplyr::select(-AD_01, -AD_02, -AD_42, -AD_43, -AD_44, -AD_45, -AD_46, -AD_47, -AD_48, -AD_49, -AD_50)
 
@@ -47,6 +49,8 @@ AD_miRNA_norm <- as.matrix(AD_miRNA_norm)
 ## 2. Keep developmental predicted pairs with negative correlation
 
 ```r
+# Each miRNA is tested against all mRNAs, then only predicted targets that pass
+# the developmental negative-correlation cutoff are kept.
 cor_function <- function(x) {
   row.pearson(AD_mRNA_norm, AD_miRNA_norm[x, ]) |>
     add_column(miRNA = rownames(AD_miRNA_norm)[x]) |>
@@ -93,6 +97,8 @@ f_test_sigfor_heatmap_mRNA_dev_z <- (f_test_sigfor_heatmap_mRNA_dev - rowMeans(f
 
 corr_miRNA_target <- cor_dataframe_from_lapply_rbind_annotated |>
   dplyr::select(miRNA, gene_name, new_rowname)
+# Only the predicted pairs that survived the scan are carried into the paired
+# developmental heatmap matrices.
 corr_miRNA_target_names <- corr_miRNA_target[!duplicated(corr_miRNA_target$gene_name), ]
 ```
 

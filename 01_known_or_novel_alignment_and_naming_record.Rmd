@@ -211,6 +211,7 @@ low_count <- !is.na(total_reads) & total_reads < 50
 
 has_match <- !is.na(miRdeep_clean$Known_match)
 
+# Only weak novel calls with no known-miRNA support are removed at this stage.
 drop <- is_novel & (low_score | low_count) & !has_match
 miRdeep_clean <- miRdeep_clean[!drop, ]
 ```
@@ -226,6 +227,8 @@ has_known <- !is.na(miRdeep_clean$Known_match) &
   miRdeep_clean$Known_match != ""
 
 miRdeep_clean$NewNameFinal <- NA_character_
+# Known matches keep the matched name, while the remaining entries are numbered
+# as novel miRNAs for the downstream count matrix and plots.
 miRdeep_clean$NewNameFinal[has_known] <- miRdeep_clean$Known_match[has_known]
 
 novel_idx <- which(!has_known)

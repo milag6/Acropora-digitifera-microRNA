@@ -64,6 +64,8 @@ colnames(AD_miRNA_norm) <- colnames(AD_miRNA)
 AD_miRNA_norm <- as.data.frame(AD_miRNA_norm)
 
 AD_RNA_SEQ_counts_for_corr <- AD_RNA_SEQ_counts
+# Later RNA replicates were averaged into the same stage labels used by the
+# miRNA matrix before the correlation scan was run.
 AD_RNA_SEQ_counts_for_corr$AD_42 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_107, AD_130, AD_153)), na.rm = TRUE)
 AD_RNA_SEQ_counts_for_corr$AD_43 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_108, AD_131, AD_154)), na.rm = TRUE)
 AD_RNA_SEQ_counts_for_corr$AD_44 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_109, AD_132, AD_155)), na.rm = TRUE)
@@ -73,6 +75,8 @@ AD_RNA_SEQ_counts_for_corr$AD_48 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, 
 AD_RNA_SEQ_counts_for_corr$AD_49 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_115, AD_138, AD_161)), na.rm = TRUE)
 AD_RNA_SEQ_counts_for_corr$AD_50 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_117, AD_140, AD_163)), na.rm = TRUE)
 
+# The original replicate columns are dropped once the stage-level averages have
+# been created so the RNA matrix matches the miRNA stage design.
 AD_RNA_SEQ_counts_for_corr_use <- AD_RNA_SEQ_counts_for_corr |>
   dplyr::select(
     -AD_107, -AD_130, -AD_153,
@@ -101,6 +105,8 @@ AD_miRNA_norm <- as.matrix(AD_miRNA_norm)
 The correlation was run one miRNA at a time against all mRNAs, then filtered to predicted target pairs with `p < 0.05` and `stat <= -0.5`.
 
 ```r
+# Each miRNA is tested against all mRNAs, then only predicted targets that pass
+# the negative-correlation cutoff are kept.
 cor_function <- function(x) {
   row.pearson(AD_mRNA_norm, AD_miRNA_norm[x, ]) |>
     add_column(miRNA = rownames(AD_miRNA_norm)[x]) |>
@@ -152,6 +158,8 @@ cor_dataframe_from_lapply_rbind_annotated$Target_Desc. <- gsub(
 
 corr_miRNA_target <- cor_dataframe_from_lapply_rbind_annotated |>
   dplyr::select(miRNA, gene_name, new_rowname)
+# The z-scored significant matrices are then trimmed down to only the predicted
+# miRNA-target pairs that survived the scan.
 corr_miRNA_target_names <- corr_miRNA_target[!duplicated(corr_miRNA_target$gene_name), ]
 
 AD_miRNA_norm_cor_only <- f_test_sigfor_heatmap_miRNA_dev_z |>

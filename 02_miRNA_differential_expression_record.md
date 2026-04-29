@@ -54,6 +54,8 @@ id_to_new <- setNames(
 
 old_rn <- rownames(AD_data_all)
 parts <- strsplit(old_rn, "_", fixed = TRUE)
+# The count matrix keeps extra suffixes in the row names, so the first three fields
+# are pulled out to recover the provisional miRDeep identifier used in Step 01.
 base_id <- vapply(parts, function(x) paste(x[1:3], collapse = "_"), character(1))
 
 keep <- base_id %in% names(id_to_new)
@@ -71,6 +73,8 @@ The final miRNA heatmap workflow removed sample `st_num24` before fitting the fi
 
 ```r
 metaDataAD_all_no24 <- dplyr::filter(metaDataAD_all, st_num != "24") |> droplevels()
+# The final miRNA model was fit after removing sample 24, so the count matrix is
+# reduced here before the limma workflow is run.
 AD_data_all_no24 <- AD_data_all |> dplyr::select(rownames(metaDataAD_all_no24))
 ```
 
@@ -128,6 +132,8 @@ contr.matrix <- makeContrasts(
 )
 
 v2 <- voom(dge_norm, design_all2, plot = FALSE)
+# Tank is treated as the blocking factor so stage contrasts are estimated after
+# accounting for within-tank correlation.
 dupCor <- duplicateCorrelation(v2, design_all2, block = metaDataAD_all_no24$tank)
 
 vfit2 <- lmFit(
@@ -156,6 +162,8 @@ miRNA_efit <- topTable(efit, number = 500) |> dplyr::select(efit_colnames)
 
 F_test_sig <- topTable(efit2, number = Inf) |> ttcols_df()
 
+# This F-test set is the shared significant miRNA set used for the final heatmap
+# and then carried forward into the correlation analyses.
 f_test_sigfor_heatmap <- subset(miRNA_efit, rownames(miRNA_efit) %in% F_test_sig$miRNA)
 f_test_sigfor_heatmap_miRNA <- f_test_sigfor_heatmap
 
@@ -254,6 +262,8 @@ grDevices::dev.off()
 
 current_slices7 <- row_order(ht7_current)
 
+# The first draw is used only to capture the row groups, which are then relabelled
+# so the final heatmap keeps the same biological grouping each time it is rendered.
 row_split_manual7 <- rep(NA_character_, nrow(mat7))
 row_split_manual7[current_slices7[[1]]] <- "HI DEV"
 row_split_manual7[current_slices7[[2]]] <- "HI SET"
