@@ -1,60 +1,167 @@
 ---
-title: "01 — Known or novel miRNA alignment and naming (record)"
+title: "01 — known or novel miRNA alignment and naming"
 output:
   github_document: default
 ---
 
 # Step 01 — Known or novel miRNA alignment and naming
 
-This step starts from the raw miRDeep2 result table and the known miRNA reference FASTA. Its job is to add the columns that show:
+This step starts from the raw miRDeep2 result table and the known-miRNA reference FASTA. Its job is to:
 
-- whether each mature sequence matched a known miRNA
-- the sequence identity to that known miRNA
-- the aligned query sequence
-- the aligned known sequence
-- the alignment marks showing matches and mismatches
-- the final name used downstream
+- compare each mature miRNA sequence to the known reference set
+- add the columns showing the best known match and the sequence similarity
+- store the aligned query, aligned known sequence, and match or mismatch marks
+- assign the final names carried into the downstream count matrix and differential-expression workflow
 
-The upstream miRDeep2 suite is documented here: [miRDeep2 documentation](https://www.mdc-berlin.de/content/mirdeep2-documentation) and [miRDeep2 GitHub](https://github.com/rajewsky-lab/mirdeep2).
+This is the main custom matching and naming step in the workflow.
 
-## Inputs
+## Main inputs
 
 - `workflow_files/run_result/miRDeep2_result_table.xlsx`
 - `workflow_files/reference/known_miRNA_reference.fasta`
 
-## Key operations
-
-### 1. Load the raw miRDeep2 table
+## 1. Load the raw miRDeep2 table
 
 ```r
 library(readxl)
 library(dplyr)
 
-miRdeep_df <- read_excel("workflow_files/run_result/miRDeep2_result_table.xlsx")
-miRdeep_clean <- miRdeep_df
+miRdeep_result <- read_xlsx("workflow_files/run_result/miRDeep2_result_table.xlsx")
+miRdeep_clean <- as.data.frame(miRdeep_result)
 ```
 
-### 2. Read the known miRNA FASTA into a simple two-column table
+## 2. Read the known-miRNA FASTA into a simple table
+
+The known reference FASTA was read into two vectors: one for the names and one for the sequences.
 
 ```r
 known_fasta <- "workflow_files/reference/known_miRNA_reference.fasta"
 lines <- readLines(known_fasta)
 
-known_headers <- lines[grepl("^>", lines)]
-known_seqs    <- lines[!grepl("^>", lines)]
+k_names <- character()
+k_seqs  <- character()
+name <- NA_character_
+buf  <- character()
 
-known_df <- data.frame(
-  known_name = sub("^>", "", known_headers),
-  known_seq  = known_seqs,
-  stringsAsFactors = FALSE
-)
+for (ln in lines) {
+  ln <- trimws(ln)
+  if (ln == "") next
+
+  if (substr(ln, 1, 1) == ">") {
+    if (!is.na(name)) {
+      k_names <- c(k_names, name)
+      k_seqs  <- c(k_seqs, toupper(gsub("T", "U", paste(buf, collapse = ""))))
+    }
+    name <- substr(ln, 2, nchar(ln))
+    buf <- character()
+  } else {
+    buf <- c(buf, ln)
+  }
+}
+
+if (!is.na(name)) {
+  k_names <- c(k_names, name)
+  k_seqs  <- c(k_seqs, toupper(gsub("T", "U", paste(buf, collapse = ""))))
+}
 ```
 
-### 3. Compare each mature miRNA against the known reference set
+## 3. Align each mature sequence to the known reference set
 
-This was the core custom step. The comparison kept the overlapping part of each pair, counted exact base matches, and stored the best-scoring known miRNA for each mature sequence.
+The workflow used the overlapping core of the mature sequence and each known reference, then kept the best-scoring match. The alignment strings and match marks were written back into the table.
 
 ```r
+max_core_mismatches <- 2
+
+align_core <- function(q, k) {
+  q <- toupper(gsub("T", "U", q))
+  k <- toupper(gsub("T", "U", k))
+  lq <- nchar(q)
+  lk <- nchar(k)
+
+  if (lq == 0 || lk == 0) {
+    return(list(
+      q_align = "", k_align = "", marks = "",
+      identity_core = 0, mismatches_core = Inf
+    ))
+  }
+
+  if (lq >= lk) {
+    long <- q
+    short <- k
+    long_is_q <- TRUE
+  } else {
+    long <- k
+    short <- q
+    long_is_q <- FALSE
+  }
+
+  Llong <- nchar(long)
+  Lshort <- nchar(short)
+  long_vec <- strsplit(long, "")[[1]]
+  short_raw <- strsplit(short, "")[[1]]
+
+  best_matches_core <- -1
+  best_mism_core <- Inf
+  best_off <- 0
+
+  for (off in 0:(Llong - Lshort)) {
+    matches_core <- 0
+    mism_core <- 0
+    for (i in 1:Lshort) {
+      if (long_vec[off + i] == short_raw[i]) {
+        matches_core <- matches_core + 1
+      } else {
+        mism_core <- mism_core + 1
+      }
+    }
+
+    if (mism_core < best_mism_core ||
+        (mism_core == best_mism_core && matches_core > best_matches_core)) {
+      best_mism_core <- mism_core
+      best_matches_core <- matches_core
+      best_off <- off
+    }
+  }
+
+  identity_core <- best_matches_core / Lshort
+
+  short_vec <- rep("-", Llong)
+  for (i in 1:Lshort) {
+    short_vec[best_off + i] <- short_raw[i]
+  }
+
+  marks_vec <- character(Llong)
+  for (i in 1:Llong) {
+    if (short_vec[i] == "-") {
+      marks_vec[i] <- "."
+    } else if (short_vec[i] == long_vec[i]) {
+      marks_vec[i] <- "|"
+    } else {
+      marks_vec[i] <- "."
+    }
+  }
+
+  long_str <- paste(long_vec, collapse = "")
+  short_str <- paste(short_vec, collapse = "")
+  marks_str <- paste(marks_vec, collapse = "")
+
+  if (long_is_q) {
+    q_align <- long_str
+    k_align <- short_str
+  } else {
+    q_align <- short_str
+    k_align <- long_str
+  }
+
+  list(
+    q_align = q_align,
+    k_align = k_align,
+    marks = marks_str,
+    identity_core = identity_core,
+    mismatches_core = best_mism_core
+  )
+}
+
 miRdeep_clean$Known_match <- NA_character_
 miRdeep_clean$Known_match_identity <- NA_real_
 miRdeep_clean$Known_align_query <- NA_character_
@@ -62,62 +169,73 @@ miRdeep_clean$Known_align_known <- NA_character_
 miRdeep_clean$Known_align_marks <- NA_character_
 
 for (i in seq_len(nrow(miRdeep_clean))) {
-  query_seq <- miRdeep_clean$`mature miRNA sequence`[i]
+  m <- miRdeep_clean$`consensus mature sequence`[i]
+  m <- toupper(gsub("T", "U", m))
+  if (is.na(m) || m == "") next
 
-  best_name <- NA_character_
-  best_identity <- -Inf
-  best_query <- NA_character_
-  best_known <- NA_character_
-  best_marks <- NA_character_
+  best_idx <- NA_integer_
+  best_align <- NULL
+  best_id <- -1
 
-  for (j in seq_len(nrow(known_df))) {
-    known_seq <- known_df$known_seq[j]
-
-    overlap_len <- min(nchar(query_seq), nchar(known_seq))
-    query_core  <- substr(query_seq, 1, overlap_len)
-    known_core  <- substr(known_seq, 1, overlap_len)
-
-    query_chars <- strsplit(query_core, "")[[1]]
-    known_chars <- strsplit(known_core, "")[[1]]
-    match_vec   <- query_chars == known_chars
-
-    identity <- sum(match_vec) / max(nchar(query_seq), nchar(known_seq))
-    marks <- paste(ifelse(match_vec, "|", "."), collapse = "")
-
-    if (identity > best_identity) {
-      best_name <- known_df$known_name[j]
-      best_identity <- identity
-      best_query <- query_core
-      best_known <- known_core
-      best_marks <- marks
+  for (j in seq_along(k_seqs)) {
+    al <- align_core(m, k_seqs[j])
+    if (al$identity_core > best_id) {
+      best_id <- al$identity_core
+      best_idx <- j
+      best_align <- al
     }
   }
 
-  miRdeep_clean$Known_match[i] <- best_name
-  miRdeep_clean$Known_match_identity[i] <- best_identity
-  miRdeep_clean$Known_align_query[i] <- best_query
-  miRdeep_clean$Known_align_known[i] <- best_known
-  miRdeep_clean$Known_align_marks[i] <- best_marks
+  if (is.null(best_align) || best_align$mismatches_core > max_core_mismatches) next
+
+  miRdeep_clean$Known_match[i] <- k_names[best_idx]
+  miRdeep_clean$Known_match_identity[i] <- best_align$identity_core
+  miRdeep_clean$Known_align_query[i] <- best_align$q_align
+  miRdeep_clean$Known_align_known[i] <- best_align$k_align
+  miRdeep_clean$Known_align_marks[i] <- best_align$marks
 }
 ```
 
-### 4. Keep known names where there is a match, and assign new names to the remaining novel entries
+## 4. Drop low-confidence novel entries that also have no known match
+
+This filtering step removed only novel entries that were both weak candidates and not supported by the similarity search.
 
 ```r
-miRdeep_clean$is_known <- !is.na(miRdeep_clean$Known_match)
+is_novel <- miRdeep_clean$novel_known == "novel"
 
-miRdeep_clean$NewNameFinal <- NA_character_
-miRdeep_clean$NewNameFinal[miRdeep_clean$is_known] <-
-  miRdeep_clean$Known_match[miRdeep_clean$is_known]
+score <- miRdeep_clean$`miRDeep2 score`
+low_score <- !is.na(score) & score < 10
 
-novel_index <- which(!miRdeep_clean$is_known)
-miRdeep_clean$NewNameFinal[novel_index] <-
-  paste0("mir_novel_", seq(7000, by = 1, length.out = length(novel_index)))
+total_reads <- miRdeep_clean$`total read count`
+low_count <- !is.na(total_reads) & total_reads < 50
+
+has_match <- !is.na(miRdeep_clean$Known_match)
+
+drop <- is_novel & (low_score | low_count) & !has_match
+miRdeep_clean <- miRdeep_clean[!drop, ]
 ```
 
-## 5. Write the mature-miRNA FASTA used in the later quantifier run
+The ad hoc manual exclusion lists were intentionally left out of this publication-facing record. They were project-specific cleanup, not the core matching method itself.
 
-This file was written from the final names and mature sequences after the naming step was complete.
+## 5. Assign final names
+
+Known matches kept their known-miRNA names. The remaining entries were given sequential novel names.
+
+```r
+has_known <- !is.na(miRdeep_clean$Known_match) &
+  miRdeep_clean$Known_match != ""
+
+miRdeep_clean$NewNameFinal <- NA_character_
+miRdeep_clean$NewNameFinal[has_known] <- miRdeep_clean$Known_match[has_known]
+
+novel_idx <- which(!has_known)
+miRdeep_clean$NewNameFinal[novel_idx] <- sprintf(
+  "mir_novel_%d",
+  7000 + seq_along(novel_idx) - 1L
+)
+```
+
+## 6. Write the mature-miRNA FASTA for the later quantifier run
 
 ```r
 miRdeep_clean$fasta_name <- miRdeep_clean$NewNameFinal
@@ -136,34 +254,23 @@ for (i in seq_len(nrow(miRdeep_clean))) {
 close(con)
 ```
 
-## 6. Run the later quantifier step using the mature-miRNA FASTA
+## 7. Quantifier rerun using the renamed mature-miRNA FASTA
 
-This was the HPC follow-up step that created the sample-by-sample miRNA expression table used to derive the final count matrix.
+This was the later HPC step that created the sample-by-sample miRNA expression table used to derive the final count matrix for the limma workflow.
 
 ```bash
-quantifier.pl \
-  -p hpc_intermediate/identified_precursors.fa \
-  -m workflow_intermediate/miRNA_mature_reference.fa \
-  -r hpc_intermediate/reads_collapsed.fa \
-  -y Adig_reads6_run13_41_12
+quantifier.pl           -p hpc_intermediate/identified_precursors.fa           -m workflow_intermediate/miRNA_mature_reference.fa           -r hpc_intermediate/reads_collapsed.fa           -y Adig_reads6_run13_41_12
 ```
 
-This produced the full quantifier export bundled here as `workflow_files/run_result/miRNA_quantifier_expression_table.xlsx`.
-
-## 7. Prepare the simplified count matrix used in Step 02
-
-The limma workflow did not use the full quantifier export directly. It used the simplified table bundled here as `workflow_files/run_result/miRNA_count_matrix.xlsx`, which keeps the miRNA identifier column and the sample count columns only.
-
-## 8. Write the named miRNA table used by the next R step
+## 8. Export the named table used by Step 02
 
 ```r
 library(writexl)
-writexl::write_xlsx(miRdeep_clean, "workflow_intermediate/miRNA_named_table.xlsx")
+write_xlsx(miRdeep_clean, "workflow_intermediate/miRNA_named_table.xlsx")
 ```
 
-## Output used by the next step
-
-The downstream miRNA differential-expression step uses:
+## Files carried into the next step
 
 - `workflow_intermediate/miRNA_named_table.xlsx`
+- `workflow_intermediate/miRNA_mature_reference.fa`
 - `workflow_files/run_result/miRNA_count_matrix.xlsx`
