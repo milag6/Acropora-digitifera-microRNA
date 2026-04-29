@@ -53,19 +53,19 @@ The files here are record-only files. The code blocks are shown as plain `r` and
 
 The workflow uses several related miRNA tables, and they are not the same thing.
 
-- `workflow_files/run_result/miRDeep2_result_table.xlsx`
+- `result_23_11_2025_t_13_41_12.xlsx`
   This is the raw miRDeep2 discovery table. It is the starting point for Step 01.
 
-- `workflow_intermediate/miRNA_named_table.xlsx`
+- `miRdeep_clean.xlsx`
   This is the Step 01 output where the known or novel calls, alignment columns, and final names were added.
 
-- `workflow_intermediate/miRNA_mature_reference.fa`
+- `miRdeep_clean_mature-from-run-12-2025.fasta`
   This is the mature-miRNA FASTA written from the final names and mature sequences in Step 01.
 
-- `workflow_files/run_result/miRNA_quantifier_expression_table.xlsx`
+- `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12.xlsx`
   This is the later quantifier output generated after the mature-miRNA FASTA from Step 01 was reused.
 
-- `workflow_files/run_result/miRNA_count_matrix.xlsx`
+- `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`
   This is the simplified count matrix derived from the quantifier table. It is the matrix actually used by the miRNA limma workflow in Step 02.
 
 In short, the workflow went:
@@ -79,37 +79,37 @@ In short, the workflow went:
 
 These are the project files directly referred to in the record.
 
-- `workflow_files/hpc_inputs/sample_manifest.txt`
+- `config_2025.txt`
   Sample manifest used in the small-RNA preprocessing step.
 
-- `workflow_files/reference/known_miRNA_reference.fasta`
-  Known-miRNA FASTA used in the matching and naming step.
+- `clean_milRNA_known_for_paper_quantifier.fasta`
+  Curated mature-miRNA FASTA assembled from published cnidarian datasets and the current study. The parsed source table cites Krishna et al. 2013, Liew et al. 2014, Moran et al. 2014, Gajigan and Conaco 2017, Urbarova et al. 2018, Praher et al. 2021, and related cnidarian entries retained for this workflow.
 
-- `workflow_files/run_result/miRDeep2_result_table.xlsx`
+- `result_23_11_2025_t_13_41_12.xlsx`
   Raw miRDeep2 discovery result table.
 
-- `workflow_files/run_result/miRNA_quantifier_expression_table.xlsx`
+- `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12.xlsx`
   Full quantifier output after the renamed mature-miRNA FASTA was reused.
 
-- `workflow_files/run_result/miRNA_count_matrix.xlsx`
+- `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`
   Simplified count matrix used in the miRNA limma workflow.
 
-- `workflow_files/metadata/miRNA_sample_metadata.csv`
+- `metadataAD.csv`
   miRNA sample metadata.
 
-- `workflow_files/rna_seq/rna_gene_counts.tsv`
+- `acropora_STAR_gene_counts.rn.tsv`
   RNA-seq gene count matrix.
 
-- `workflow_files/metadata/rna_sample_metadata.tsv`
+- `samples.tsv`
   RNA-seq sample metadata.
 
-- `workflow_files/targets/miRNA_target_predictions.xlsx`
+- `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
   psRNATarget output used in the correlation steps.
 
-- `workflow_files/annotation/protein_annotation_lookup.tsv`
+- `annotation_table.tsv`
   Annotation table used to attach protein-level annotation to targets.
 
-- `workflow_files/annotation/protein_to_transcript_lookup.xlsx`
+- `protein_to_gene_using_gpff_with_excel_magic.xlsx`
   Lookup table linking proteins and transcript accessions.
 
 ## Figures included in this folder

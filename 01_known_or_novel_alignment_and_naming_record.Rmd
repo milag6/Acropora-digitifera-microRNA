@@ -17,8 +17,10 @@ This is the main custom matching and naming step in the workflow.
 
 ## Main inputs
 
-- `workflow_files/run_result/miRDeep2_result_table.xlsx`
-- `workflow_files/reference/known_miRNA_reference.fasta`
+- `result_23_11_2025_t_13_41_12.xlsx`
+- `clean_milRNA_known_for_paper_quantifier.fasta`
+
+The file `clean_milRNA_known_for_paper_quantifier.fasta` is the curated mature-miRNA reference used for the known-or-novel comparison. It was assembled from published cnidarian miRNA datasets, including Krishna et al. 2013, Liew et al. 2014, Moran et al. 2014, Gajigan and Conaco 2017, Urbarova et al. 2018, and Praher et al. 2021, together with entries retained from the current study.
 
 ## 1. Load the raw miRDeep2 table
 
@@ -26,7 +28,7 @@ This is the main custom matching and naming step in the workflow.
 library(readxl)
 library(dplyr)
 
-miRdeep_result <- read_xlsx("workflow_files/run_result/miRDeep2_result_table.xlsx")
+miRdeep_result <- read_xlsx("result_23_11_2025_t_13_41_12.xlsx")
 miRdeep_clean <- as.data.frame(miRdeep_result)
 ```
 
@@ -35,7 +37,7 @@ miRdeep_clean <- as.data.frame(miRdeep_result)
 The known reference FASTA was read into two vectors: one for the names and one for the sequences.
 
 ```r
-known_fasta <- "workflow_files/reference/known_miRNA_reference.fasta"
+known_fasta <- "clean_milRNA_known_for_paper_quantifier.fasta"
 lines <- readLines(known_fasta)
 
 k_names <- character()
@@ -243,7 +245,7 @@ miRdeep_clean$NewNameFinal[novel_idx] <- sprintf(
 ```r
 miRdeep_clean$fasta_name <- miRdeep_clean$NewNameFinal
 
-fa_out <- "workflow_intermediate/miRNA_mature_reference.fa"
+fa_out <- "miRdeep_clean_mature-from-run-12-2025.fasta"
 con <- file(fa_out, open = "w")
 
 for (i in seq_len(nrow(miRdeep_clean))) {
@@ -262,18 +264,18 @@ close(con)
 This was the later HPC step that created the sample-by-sample miRNA expression table used to derive the final count matrix for the limma workflow.
 
 ```bash
-quantifier.pl           -p hpc_intermediate/identified_precursors.fa           -m workflow_intermediate/miRNA_mature_reference.fa           -r hpc_intermediate/reads_collapsed.fa           -y Adig_reads6_run13_41_12
+quantifier.pl           -p identified_precursors.fa           -m miRdeep_clean_mature-from-run-12-2025.fasta           -r reads6.fa           -y Adig_reads6_run13_41_12
 ```
 
 ## 8. Export the named table used by Step 02
 
 ```r
 library(writexl)
-write_xlsx(miRdeep_clean, "workflow_intermediate/miRNA_named_table.xlsx")
+write_xlsx(miRdeep_clean, "miRdeep_clean.xlsx")
 ```
 
 ## Files carried into the next step
 
-- `workflow_intermediate/miRNA_named_table.xlsx`
-- `workflow_intermediate/miRNA_mature_reference.fa`
-- `workflow_files/run_result/miRNA_count_matrix.xlsx`
+- `miRdeep_clean.xlsx`
+- `miRdeep_clean_mature-from-run-12-2025.fasta`
+- `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`

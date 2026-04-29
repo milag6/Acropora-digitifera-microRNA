@@ -14,9 +14,9 @@ This step used the renamed miRNA table from Step 01, the simplified miRNA count 
 
 ## Main inputs
 
-- `workflow_intermediate/miRNA_named_table.xlsx`
-- `workflow_files/run_result/miRNA_count_matrix.xlsx`
-- `workflow_files/metadata/miRNA_sample_metadata.csv`
+- `miRdeep_clean.xlsx`
+- `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`
+- `metadataAD.csv`
 
 ## 1. Load counts and metadata
 
@@ -33,11 +33,11 @@ library(grid)
 library(scales)
 library(cowplot)
 
-AD_data_all <- read_excel("workflow_files/run_result/miRNA_count_matrix.xlsx") |>
+AD_data_all <- read_excel("miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx") |>
   column_to_rownames("miRNA") |>
   as.data.frame()
 
-metaDataAD_all <- read_csv("workflow_files/metadata/miRNA_sample_metadata.csv", col_types = cols())
+metaDataAD_all <- read_csv("metadataAD.csv", col_types = cols())
 metaDataAD_all$st_num <- as.factor(metaDataAD_all$st_num)
 
 metaDataAD_all1 <- as.data.frame(metaDataAD_all[, -1])
@@ -51,7 +51,7 @@ colnames(AD_data_all) <- rownames(metaDataAD_all)[idx]
 ## 2. Replace provisional miRDeep identifiers with the final names from Step 01
 
 ```r
-miRdeep_clean <- read_xlsx("workflow_intermediate/miRNA_named_table.xlsx")
+miRdeep_clean <- read_xlsx("miRdeep_clean.xlsx")
 
 id_to_new <- setNames(
   miRdeep_clean$NewNameFinal,

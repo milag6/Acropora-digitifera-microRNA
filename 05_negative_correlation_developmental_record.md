@@ -6,10 +6,10 @@ This step uses the same target-prediction and annotation workflow as Step 04, bu
 
 - significant miRNA matrix from Step 02
 - significant mRNA matrix from Step 03
-- `workflow_files/rna_seq/rna_gene_counts.tsv`
-- `workflow_files/targets/miRNA_target_predictions.xlsx`
-- `workflow_files/annotation/protein_annotation_lookup.tsv`
-- `workflow_files/annotation/protein_to_transcript_lookup.xlsx`
+- `acropora_STAR_gene_counts.rn.tsv`
+- `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
+- `annotation_table.tsv`
+- `protein_to_gene_using_gpff_with_excel_magic.xlsx`
 
 ## 1. Normalize the developmental-stage subset
 

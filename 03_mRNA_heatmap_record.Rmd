@@ -10,8 +10,8 @@ This step used the RNA-seq count table and RNA sample metadata to fit the mRNA l
 
 ## Main inputs
 
-- `workflow_files/rna_seq/rna_gene_counts.tsv`
-- `workflow_files/metadata/rna_sample_metadata.tsv`
+- `acropora_STAR_gene_counts.rn.tsv`
+- `samples.tsv`
 
 ## 1. Load the RNA-seq count matrix and metadata
 
@@ -25,8 +25,8 @@ library(circlize)
 library(readxl)
 library(grid)
 
-acropora_STAR_gene_counts <- read.delim("workflow_files/rna_seq/rna_gene_counts.tsv")
-RNA_SEQ_metadata <- read.delim("workflow_files/metadata/rna_sample_metadata.tsv")
+acropora_STAR_gene_counts <- read.delim("acropora_STAR_gene_counts.rn.tsv")
+RNA_SEQ_metadata <- read.delim("samples.tsv")
 
 AD_RNA_SEQ_counts <- acropora_STAR_gene_counts[, -(1:4)]
 rownames(AD_RNA_SEQ_counts) <- acropora_STAR_gene_counts$Geneid

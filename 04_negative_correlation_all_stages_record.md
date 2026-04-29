@@ -6,10 +6,10 @@ This step combines the significant miRNA set from Step 02, the significant mRNA 
 
 - significant miRNA matrix from Step 02
 - significant mRNA matrix from Step 03
-- `workflow_files/rna_seq/rna_gene_counts.tsv`
-- `workflow_files/targets/miRNA_target_predictions.xlsx`
-- `workflow_files/annotation/protein_annotation_lookup.tsv`
-- `workflow_files/annotation/protein_to_transcript_lookup.xlsx`
+- `acropora_STAR_gene_counts.rn.tsv`
+- `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
+- `annotation_table.tsv`
+- `protein_to_gene_using_gpff_with_excel_magic.xlsx`
 
 ## 1. Load the target-prediction and annotation tables
 
@@ -24,15 +24,15 @@ library(circlize)
 
 AD_miRNA <- AD_data_all |> as.data.frame()
 
-acropora_STAR_gene_counts <- read.delim("workflow_files/rna_seq/rna_gene_counts.tsv")
+acropora_STAR_gene_counts <- read.delim("acropora_STAR_gene_counts.rn.tsv")
 AD_RNA_SEQ_counts <- acropora_STAR_gene_counts |>
   column_to_rownames("Sample") |>
   as.data.frame()
 AD_RNA_SEQ_counts <- AD_RNA_SEQ_counts[-c(1, 2, 3, 4), ]
 
-annotation_table <- read.delim("workflow_files/annotation/protein_annotation_lookup.tsv")
-targets <- read_excel("workflow_files/targets/miRNA_target_predictions.xlsx")
-protein_to_gene <- read_excel("workflow_files/annotation/protein_to_transcript_lookup.xlsx")
+annotation_table <- read.delim("annotation_table.tsv")
+targets <- read_excel("2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx")
+protein_to_gene <- read_excel("protein_to_gene_using_gpff_with_excel_magic.xlsx")
 
 targets_WITH_PROT_NAME <- targets |>
   left_join(protein_to_gene |> rename(Target_Acc. = coded_by))
