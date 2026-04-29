@@ -81,6 +81,8 @@ align_core <- function(q, k) {
     ))
   }
 
+  # The shorter sequence is slid across the longer one so the comparison
+  # focuses on the overlapping mature-miRNA core rather than the overhangs.
   if (lq >= lk) {
     long <- q
     short <- k
@@ -100,6 +102,7 @@ align_core <- function(q, k) {
   best_mism_core <- Inf
   best_off <- 0
 
+  # Every possible overlap is tested and the best one is kept.
   for (off in 0:(Llong - Lshort)) {
     matches_core <- 0
     mism_core <- 0
@@ -121,6 +124,8 @@ align_core <- function(q, k) {
 
   identity_core <- best_matches_core / Lshort
 
+  # The stored alignment strings make it possible to show exactly where
+  # the mature sequence matched or mismatched the known reference.
   short_vec <- rep("-", Llong)
   for (i in 1:Lshort) {
     short_vec[best_off + i] <- short_raw[i]
@@ -164,6 +169,8 @@ miRdeep_clean$Known_align_query <- NA_character_
 miRdeep_clean$Known_align_known <- NA_character_
 miRdeep_clean$Known_align_marks <- NA_character_
 
+# Each candidate mature sequence is compared with the full known-miRNA set,
+# then only the best supported hit within the mismatch cutoff is retained.
 for (i in seq_len(nrow(miRdeep_clean))) {
   m <- miRdeep_clean$`consensus mature sequence`[i]
   m <- toupper(gsub("T", "U", m))
