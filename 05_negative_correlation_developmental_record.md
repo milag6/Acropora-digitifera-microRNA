@@ -1,6 +1,17 @@
+05 — negative correlation in developmental stages
+================
+
 # Step 05 — Negative correlation in developmental stages
 
-This step used the same target-prediction and annotation workflow as Step 04, but restricted the matrices to the developmental-stage comparison used for the main negative-correlation figure in the paper.
+This step used the same target-prediction and annotation workflow as
+Step 04, but restricted the matrices to the developmental-stage
+comparison used for the main negative-correlation figure in the paper.
+
+For the target-prediction software and output format, see
+[psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help
+page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout,
+see the [ComplexHeatmap
+documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
 ## Main inputs
 
@@ -13,9 +24,10 @@ This step used the same target-prediction and annotation workflow as Step 04, bu
 
 ## 1. Load and normalize the developmental-stage matrices
 
-In this developmental version, the later settlement and adult columns were removed before the correlation scan.
+In this developmental version, the later settlement and adult columns
+were removed before the correlation scan.
 
-```r
+``` r
 AD_miRNA_norm <- normalize.quantiles(as.matrix(AD_miRNA), copy = TRUE)
 rownames(AD_miRNA_norm) <- rownames(AD_miRNA)
 colnames(AD_miRNA_norm) <- colnames(AD_miRNA)
@@ -46,7 +58,7 @@ AD_miRNA_norm <- as.matrix(AD_miRNA_norm)
 
 ## 2. Keep developmental predicted pairs with negative correlation
 
-```r
+``` r
 cor_function <- function(x) {
   row.pearson(AD_mRNA_norm, AD_miRNA_norm[x, ]) |>
     add_column(miRNA = rownames(AD_miRNA_norm)[x]) |>
@@ -67,7 +79,7 @@ cor_dataframe_from_lapply_rbind <- na.omit(cor_dataframe_from_lapply_rbind)
 
 ## 3. Annotate targets and build the paired heatmap matrices
 
-```r
+``` r
 cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
   left_join(targets_annotated_AD, by = "pairnames") |>
   dplyr::select(
@@ -100,7 +112,7 @@ corr_miRNA_target_names <- corr_miRNA_target[!duplicated(corr_miRNA_target$gene_
 
 ## 4. Draw the developmental negative-correlation heatmap
 
-```r
+``` r
 AD_miRNA_norm_cor_only <- f_test_sigfor_heatmap_miRNA_dev_z |>
   as.data.frame() |>
   subset(rownames(f_test_sigfor_heatmap_miRNA_dev_z) %in% corr_miRNA_target_names$miRNA)

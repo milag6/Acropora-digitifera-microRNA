@@ -8,6 +8,8 @@ output:
 
 This step uses the same join and matrix-preparation framework as Step 04, but keeps predicted miRNA-target pairs with positive correlation across all stages. This produced the supplementary positive-correlation figure.
 
+For the target-prediction software and output format, see [psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+
 ## Main inputs
 
 - significant miRNA matrix from Step 02

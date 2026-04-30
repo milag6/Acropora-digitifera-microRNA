@@ -8,6 +8,8 @@ output:
 
 This step used the same target-prediction and annotation workflow as Step 04, but restricted the matrices to the developmental-stage comparison used for the main negative-correlation figure in the paper.
 
+For the target-prediction software and output format, see [psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+
 ## Main inputs
 
 - significant miRNA matrix from Step 02

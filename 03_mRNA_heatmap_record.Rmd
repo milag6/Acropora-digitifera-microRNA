@@ -8,6 +8,8 @@ output:
 
 This step used the RNA-seq count table and RNA sample metadata to fit the mRNA limma-voom model and generate the final RNA heatmap used in the paper.
 
+For model-fitting details, see the [edgeR documentation](https://bioconductor.org/packages/release/bioc/html/edgeR.html) and the [limma documentation](https://bioconductor.org/packages/release/bioc/html/limma.html). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+
 ## Main inputs
 
 - `acropora_STAR_gene_counts.rn.tsv`

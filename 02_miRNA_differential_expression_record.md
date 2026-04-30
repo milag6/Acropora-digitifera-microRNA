@@ -1,10 +1,22 @@
+02 — miRNA differential expression and final plots
+================
+
 # Step 02 — miRNA differential expression and final plots
 
-This step used the renamed miRNA table from Step 01, the simplified miRNA count matrix, and the sample metadata to fit the final miRNA limma-voom model. The same file also produced:
+This step used the renamed miRNA table from Step 01, the simplified
+miRNA count matrix, and the sample metadata to fit the final miRNA
+limma-voom model. The same file also produced:
 
 - Figure 3: miRNA MDS plot
 - Figure 4: miRNA heatmap
 - Figure S1: miRNA MDS plot including the removed outlier sample
+
+For model-fitting details, see the [edgeR
+documentation](https://bioconductor.org/packages/release/bioc/html/edgeR.html)
+and the [limma
+documentation](https://bioconductor.org/packages/release/bioc/html/limma.html).
+For the heatmap layout, see the [ComplexHeatmap
+documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
 ## Main inputs
 
@@ -14,7 +26,7 @@ This step used the renamed miRNA table from Step 01, the simplified miRNA count 
 
 ## 1. Load counts and metadata
 
-```r
+``` r
 library(tidyverse)
 library(readxl)
 library(matrixStats)
@@ -44,7 +56,7 @@ colnames(AD_data_all) <- rownames(metaDataAD_all)[idx]
 
 ## 2. Replace provisional miRDeep identifiers with the final names from Step 01
 
-```r
+``` r
 miRdeep_clean <- read_xlsx("miRdeep_clean.xlsx")
 
 id_to_new <- setNames(
@@ -69,9 +81,10 @@ rownames(AD_data_all) <- new_rn
 
 ## 3. Remove the outlier sample from the final heatmap model
 
-The final miRNA heatmap workflow removed sample `st_num24` before fitting the final model.
+The final miRNA heatmap workflow removed sample `st_num24` before
+fitting the final model.
 
-```r
+``` r
 metaDataAD_all_no24 <- dplyr::filter(metaDataAD_all, st_num != "24") |> droplevels()
 # The final miRNA model was fit after removing sample 24, so the count matrix is
 # reduced here before the limma workflow is run.
@@ -80,7 +93,7 @@ AD_data_all_no24 <- AD_data_all |> dplyr::select(rownames(metaDataAD_all_no24))
 
 ## 4. Fit the main miRNA model
 
-```r
+``` r
 design_all <- model.matrix(~0 + st_num, data = metaDataAD_all_no24)
 colnames(design_all) <- make.names(colnames(design_all))
 
@@ -96,7 +109,7 @@ efit <- eBayes(fit)
 
 ## 5. Fit the stage-to-stage contrasts with tank as the blocking factor
 
-```r
+``` r
 design_all2 <- model.matrix(~0 + st_num, data = metaDataAD_all_no24)
 colnames(design_all2) <- make.names(colnames(design_all2))
 
@@ -150,7 +163,7 @@ efit2 <- eBayes(vfit2)
 
 ## 6. Extract the significant set used for the final heatmap
 
-```r
+``` r
 ttcols_df <- function(tt) {
   tt |> rownames_to_column("miRNA") |>
     dplyr::select(miRNA, P.Value, adj.P.Val) |>
@@ -173,9 +186,11 @@ f_test_sigfor_heatmap_z <- (f_test_sigfor_heatmap - rowMeans(f_test_sigfor_heatm
 
 ## 7. Build the final miRNA heatmap
 
-The code below keeps the main layout logic from the analysis file: stage blocks, row-count annotation, row-label coloring for known versus novel names, and manual row-group labeling.
+The code below keeps the main layout logic from the analysis file: stage
+blocks, row-count annotation, row-label coloring for known versus novel
+names, and manual row-group labeling.
 
-```r
+``` r
 AD_total_counts <- as.data.frame(rowSums(AD_data_all_no24))
 total_counts_F_test_sig <- subset(AD_total_counts, rownames(AD_total_counts) %in% F_test_sig$miRNA)
 
@@ -303,9 +318,10 @@ draw(heatmap7)
 
 ## 8. Build the MDS plots
 
-The same workflow file also generated the MDS plots with and without the removed outlier sample.
+The same workflow file also generated the MDS plots with and without the
+removed outlier sample.
 
-```r
+``` r
 design_all_full <- model.matrix(~0 + st_num, data = metaDataAD_all)
 colnames(design_all_full) <- make.names(colnames(design_all_full))
 

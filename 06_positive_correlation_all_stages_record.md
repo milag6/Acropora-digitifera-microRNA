@@ -1,6 +1,18 @@
+06 — positive correlation across all stages
+================
+
 # Step 06 — Positive correlation across all stages
 
-This step uses the same join and matrix-preparation framework as Step 04, but keeps predicted miRNA-target pairs with positive correlation across all stages. This produced the supplementary positive-correlation figure.
+This step uses the same join and matrix-preparation framework as Step
+04, but keeps predicted miRNA-target pairs with positive correlation
+across all stages. This produced the supplementary positive-correlation
+figure.
+
+For the target-prediction software and output format, see
+[psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help
+page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout,
+see the [ComplexHeatmap
+documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
 ## Main inputs
 
@@ -13,9 +25,12 @@ This step uses the same join and matrix-preparation framework as Step 04, but ke
 
 ## 1. Reuse the all-stage normalization and alignment of miRNA and RNA samples
 
-The all-stage positive-correlation workflow uses the same matrix preparation as Step 04: quantile-normalized miRNA counts, RNA replicate averaging into the same stage labels, and the same target annotation joins.
+The all-stage positive-correlation workflow uses the same matrix
+preparation as Step 04: quantile-normalized miRNA counts, RNA replicate
+averaging into the same stage labels, and the same target annotation
+joins.
 
-```r
+``` r
 AD_miRNA_norm <- normalize.quantiles(as.matrix(AD_miRNA), copy = TRUE)
 rownames(AD_miRNA_norm) <- rownames(AD_miRNA)
 colnames(AD_miRNA_norm) <- colnames(AD_miRNA)
@@ -60,9 +75,10 @@ AD_miRNA_norm <- as.matrix(AD_miRNA_norm)
 
 ## 2. Keep predicted pairs with positive correlation
 
-The only key change from the negative-correlation step is the sign filter: here the code keeps pairs with `stat >= 0.5`.
+The only key change from the negative-correlation step is the sign
+filter: here the code keeps pairs with `stat >= 0.5`.
 
-```r
+``` r
 cor_function <- function(x) {
   row.pearson(AD_mRNA_norm, AD_miRNA_norm[x, ]) |>
     add_column(miRNA = rownames(AD_miRNA_norm)[x]) |>
@@ -83,7 +99,7 @@ cor_dataframe_from_lapply_rbind <- na.omit(cor_dataframe_from_lapply_rbind)
 
 ## 3. Annotate the correlated targets and build the paired matrices
 
-```r
+``` r
 cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
   left_join(targets_annotated_AD, by = "pairnames") |>
   dplyr::select(
@@ -110,7 +126,7 @@ f_test_sigfor_heatmap_mRNA_dev_z <- (f_test_sigfor_heatmap_mRNA_dev - rowMeans(f
 
 ## 4. Draw the all-stage positive-correlation heatmap
 
-```r
+``` r
 # Only one displayed row label per target gene is kept before the paired
 # miRNA and mRNA matrices are assembled.
 corr_miRNA_target <- cor_dataframe_from_lapply_rbind_annotated |>

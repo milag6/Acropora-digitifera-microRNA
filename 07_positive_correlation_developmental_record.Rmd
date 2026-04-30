@@ -8,6 +8,8 @@ output:
 
 This step keeps the developmental-stage positive-correlation target pairs used for the main positive-correlation figure in the paper.
 
+For the target-prediction software and output format, see [psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+
 ## Main inputs
 
 - significant miRNA matrix from Step 02

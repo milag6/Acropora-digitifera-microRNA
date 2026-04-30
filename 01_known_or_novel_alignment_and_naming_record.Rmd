@@ -15,6 +15,8 @@ This step starts from the raw miRDeep2 result table and the known-miRNA referenc
 
 This is the main custom matching and naming step in the workflow.
 
+For the structure of the miRDeep2 result table and the broader package workflow, see the [miRDeep2 documentation](https://www.mdc-berlin.de/content/mirdeep2-documentation) and the [miRDeep2 GitHub repository](https://github.com/rajewsky-lab/mirdeep2).
+
 ## Main inputs
 
 - `result_23_11_2025_t_13_41_12.xlsx`

@@ -1,6 +1,19 @@
+04 — negative correlation across all stages
+================
+
 # Step 04 — Negative correlation across all stages
 
-This step combines the significant miRNA set from Step 02, the significant mRNA set from Step 03, and the target-prediction tables. It keeps predicted miRNA-target pairs with negative correlation across all stages and builds the supplementary all-stage negative-correlation heatmap.
+This step combines the significant miRNA set from Step 02, the
+significant mRNA set from Step 03, and the target-prediction tables. It
+keeps predicted miRNA-target pairs with negative correlation across all
+stages and builds the supplementary all-stage negative-correlation
+heatmap.
+
+For the target-prediction software and output format, see
+[psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help
+page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout,
+see the [ComplexHeatmap
+documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
 ## Main inputs
 
@@ -13,7 +26,7 @@ This step combines the significant miRNA set from Step 02, the significant mRNA 
 
 ## 1. Load the target-prediction and annotation tables
 
-```r
+``` r
 library(tidyverse)
 library(matrixStats)
 library(readxl)
@@ -53,9 +66,11 @@ targets_annotated_AD$pairnames <- paste(targets_annotated_AD$miRNA_Acc., targets
 
 ## 2. Normalize the miRNA and RNA matrices for correlation
 
-In the all-stage version, the RNA replicates from the later stages were averaged into the stage labels used by the miRNA data before the correlation step.
+In the all-stage version, the RNA replicates from the later stages were
+averaged into the stage labels used by the miRNA data before the
+correlation step.
 
-```r
+``` r
 AD_miRNA_norm <- normalize.quantiles(as.matrix(AD_miRNA), copy = TRUE)
 rownames(AD_miRNA_norm) <- rownames(AD_miRNA)
 colnames(AD_miRNA_norm) <- colnames(AD_miRNA)
@@ -101,9 +116,10 @@ AD_miRNA_norm <- as.matrix(AD_miRNA_norm)
 
 ## 3. Run the pairwise correlation scan and keep predicted negative pairs
 
-The correlation was run one miRNA at a time against all mRNAs, then filtered to predicted target pairs with `p < 0.05` and `stat <= -0.5`.
+The correlation was run one miRNA at a time against all mRNAs, then
+filtered to predicted target pairs with `p < 0.05` and `stat <= -0.5`.
 
-```r
+``` r
 cor_function <- function(x) {
   row.pearson(AD_mRNA_norm, AD_miRNA_norm[x, ]) |>
     add_column(miRNA = rownames(AD_miRNA_norm)[x]) |>
@@ -141,7 +157,7 @@ cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
 
 ## 4. Restrict the significant miRNA and mRNA matrices to the correlated predicted pairs
 
-```r
+``` r
 f_test_sigfor_heatmap_miRNA_dev <- f_test_sigfor_heatmap_miRNA
 f_test_sigfor_heatmap_mRNA_dev <- f_test_sigfor_heatmap_mRNA
 
@@ -197,9 +213,12 @@ AD_miRNA_norm_cor_for_heatmap1 <- AD_miRNA_norm_cor_for_heatmap |> dplyr::select
 
 ## 5. Draw the all-stage negative-correlation heatmap
 
-The publication record keeps the main paired-heatmap structure below. The original file contained many detailed annotation objects and label adjustments; the essential plot structure is the paired miRNA and mRNA heatmaps built from the filtered matrices above.
+The publication record keeps the main paired-heatmap structure below.
+The original file contained many detailed annotation objects and label
+adjustments; the essential plot structure is the paired miRNA and mRNA
+heatmaps built from the filtered matrices above.
 
-```r
+``` r
 # The final figure keeps the paired layout: miRNAs on the left and their
 # predicted negatively correlated targets on the right.
 heatmap_negative_all <- Heatmap(

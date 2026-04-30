@@ -8,6 +8,8 @@ output:
 
 This step combines the significant miRNA set from Step 02, the significant mRNA set from Step 03, and the target-prediction tables. It keeps predicted miRNA-target pairs with negative correlation across all stages and builds the supplementary all-stage negative-correlation heatmap.
 
+For the target-prediction software and output format, see [psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+
 ## Main inputs
 
 - significant miRNA matrix from Step 02

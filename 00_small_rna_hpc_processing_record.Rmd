@@ -10,6 +10,8 @@ This is the command-line part of the workflow that happened before the R analysi
 
 The full environment setup was left out on purpose. What is kept here is the command path itself and the files that moved into the next step.
 
+For software details, see the [miRDeep2 documentation](https://www.mdc-berlin.de/content/mirdeep2-documentation), the [miRDeep2 GitHub repository](https://github.com/rajewsky-lab/mirdeep2), and the [Bowtie manual](https://bowtie-bio.sourceforge.net/manual.shtml).
+
 ## Main inputs
 
 - `GCA_000222465.2_Adig_1.1_genomic.fna`
@@ -40,6 +42,8 @@ bowtie-build           GCA_000222465.2_Adig_1.1_genomic.fna           GCA_000222
 
 This step uses the sample manifest and genome index to generate the collapsed read FASTA and the `.arf` mapping file required by miRDeep2.
 
+In this command, `-k TGGAATTCTCGGGTGCCAAGG` is the 3' adapter sequence that was trimmed from the small-RNA reads, `-l 18` keeps reads that were at least 18 nt after trimming, `-p` points to the Bowtie genome index, `-s` writes the collapsed read FASTA, and `-t` writes the genome-mapping `.arf` file. The remaining single-letter flags follow the standard `mapper.pl` usage described in the miRDeep2 documentation linked above.
+
 ```bash
 # Collapse identical reads, trim the adapter, and map the retained reads to the
 # genome before the miRDeep2 discovery step.
@@ -47,6 +51,8 @@ mapper.pl config_2025.txt           -d -e -i -j           -k TGGAATTCTCGGGTGCCAA
 ```
 
 ## 4. Run miRDeep2 discovery
+
+The main project-specific inputs in this command are the collapsed reads, the genome FASTA used for mapping, the `.arf` mapping file, and the curated known-miRNA FASTA. For the detailed meaning of the remaining miRDeep2 arguments, see the miRDeep2 documentation linked above.
 
 ```bash
 # Use the collapsed reads, genome mappings, and curated known-miRNA reference

@@ -12,6 +12,8 @@ This step used the renamed miRNA table from Step 01, the simplified miRNA count 
 - Figure 4: miRNA heatmap
 - Figure S1: miRNA MDS plot including the removed outlier sample
 
+For model-fitting details, see the [edgeR documentation](https://bioconductor.org/packages/release/bioc/html/edgeR.html) and the [limma documentation](https://bioconductor.org/packages/release/bioc/html/limma.html). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+
 ## Main inputs
 
 - `miRdeep_clean.xlsx`

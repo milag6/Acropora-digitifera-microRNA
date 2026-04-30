@@ -1,6 +1,16 @@
+07 — positive correlation in developmental stages
+================
+
 # Step 07 — Positive correlation in developmental stages
 
-This step keeps the developmental-stage positive-correlation target pairs used for the main positive-correlation figure in the paper.
+This step keeps the developmental-stage positive-correlation target
+pairs used for the main positive-correlation figure in the paper.
+
+For the target-prediction software and output format, see
+[psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help
+page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout,
+see the [ComplexHeatmap
+documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
 ## Main inputs
 
@@ -13,9 +23,11 @@ This step keeps the developmental-stage positive-correlation target pairs used f
 
 ## 1. Restrict the matrices to the developmental-stage subset
 
-This uses the same developmental matrix selection as the negative-correlation developmental file: settlement and adult columns are removed before the correlation scan.
+This uses the same developmental matrix selection as the
+negative-correlation developmental file: settlement and adult columns
+are removed before the correlation scan.
 
-```r
+``` r
 AD_miRNA_norm <- normalize.quantiles(as.matrix(AD_miRNA), copy = TRUE)
 rownames(AD_miRNA_norm) <- rownames(AD_miRNA)
 colnames(AD_miRNA_norm) <- colnames(AD_miRNA)
@@ -46,7 +58,7 @@ AD_miRNA_norm <- as.matrix(AD_miRNA_norm)
 
 ## 2. Keep developmental predicted pairs with positive correlation
 
-```r
+``` r
 cor_function <- function(x) {
   row.pearson(AD_mRNA_norm, AD_miRNA_norm[x, ]) |>
     add_column(miRNA = rownames(AD_miRNA_norm)[x]) |>
@@ -67,7 +79,7 @@ cor_dataframe_from_lapply_rbind <- na.omit(cor_dataframe_from_lapply_rbind)
 
 ## 3. Annotate targets and build the paired developmental matrices
 
-```r
+``` r
 cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
   left_join(targets_annotated_AD, by = "pairnames") |>
   dplyr::select(
@@ -94,7 +106,7 @@ f_test_sigfor_heatmap_mRNA_dev_z <- (f_test_sigfor_heatmap_mRNA_dev - rowMeans(f
 
 ## 4. Draw the developmental positive-correlation heatmap
 
-```r
+``` r
 # Only one displayed label per target gene is kept before the paired matrices
 # are assembled for the final developmental heatmap.
 corr_miRNA_target <- cor_dataframe_from_lapply_rbind_annotated |>
