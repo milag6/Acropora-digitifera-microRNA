@@ -292,7 +292,11 @@ expression table used to derive the final count matrix for the limma
 workflow.
 
 ``` bash
-quantifier.pl           -p identified_precursors.fa           -m miRdeep_clean_mature-from-run-12-2025.fasta           -r reads6.fa           -y Adig_reads6_run13_41_12
+quantifier.pl \
+  -p identified_precursors.fa \
+  -m miRdeep_clean_mature-from-run-12-2025.fasta \
+  -r reads6.fa \
+  -y Adig_reads6_run13_41_12
 ```
 
 ## 8. Export the named table used by Step 02

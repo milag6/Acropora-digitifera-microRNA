@@ -39,8 +39,13 @@ fi
 
 ## 2. Build the Bowtie index
 
+The first argument is the genome FASTA and the second is the basename
+used for the Bowtie index files written from that reference.
+
 ``` bash
-bowtie-build           GCA_000222465.2_Adig_1.1_genomic.fna           GCA_000222465.2_Adig_1.1_genomic.fna
+bowtie-build \
+  GCA_000222465.2_Adig_1.1_genomic.fna \
+  GCA_000222465.2_Adig_1.1_genomic.fna
 ```
 
 ## 3. Collapse, trim, and map reads with `mapper.pl`
@@ -58,7 +63,15 @@ at least 18 nt after trimming, `-p` points to the Bowtie genome index,
 ``` bash
 # Collapse identical reads, trim the adapter, and map the retained reads to the
 # genome before the miRDeep2 discovery step.
-mapper.pl config_2025.txt           -d -e -i -j           -k TGGAATTCTCGGGTGCCAAGG           -l 18           -h -m -n           -p GCA_000222465.2_Adig_1.1_genomic.fna           -s reads6.fa           -t reads_vs_genome6.arf
+mapper.pl \
+  config_2025.txt \
+  -d -e -i -j \
+  -k TGGAATTCTCGGGTGCCAAGG \
+  -l 18 \
+  -h -m -n \
+  -p GCA_000222465.2_Adig_1.1_genomic.fna \
+  -s reads6.fa \
+  -t reads_vs_genome6.arf
 ```
 
 ## 4. Run miRDeep2 discovery
@@ -71,7 +84,14 @@ miRDeep2 arguments, see the miRDeep2 documentation linked above.
 ``` bash
 # Use the collapsed reads, genome mappings, and curated known-miRNA reference
 # to score candidate precursors in the miRDeep2 run.
-miRDeep2.pl           reads6.fa           GCA_000222465.2_Adig_1.1_genomic.noSpace.fna           reads_vs_genome6.arf           clean_milRNA_known_for_paper_quantifier.fasta           none           none           -g -1
+miRDeep2.pl \
+  reads6.fa \
+  GCA_000222465.2_Adig_1.1_genomic.noSpace.fna \
+  reads_vs_genome6.arf \
+  clean_milRNA_known_for_paper_quantifier.fasta \
+  none \
+  none \
+  -g -1
 ```
 
 ## Output carried into Step 01
