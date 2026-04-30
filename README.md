@@ -68,7 +68,7 @@ These are the project files directly referred to in the record.
 - `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
   Target-prediction output generated with [psRNATarget](https://www.zhaolab.org/psRNATarget/analysis?function=3) and used in the correlation steps.
 - `annotation_table.tsv`
-  Annotation table used to attach protein-level annotation to targets.
+  Annotation table used to attach protein-level annotation to targets, based on the *Acropora digitifera* annotation resource described at [iracooke/acropora_digitifera](https://github.com/iracooke/acropora_digitifera).
 - `protein_to_gene_using_gpff_with_excel_magic.xlsx`
   Lookup table linking proteins and transcript accessions.
 
@@ -88,6 +88,7 @@ These are the project files directly referred to in the record.
 - miRDeep2: [documentation](https://www.mdc-berlin.de/content/mirdeep2-documentation), [GitHub](https://github.com/rajewsky-lab/mirdeep2)
 - Bowtie: [manual](https://bowtie-bio.sourceforge.net/manual.shtml)
 - psRNATarget: [server](https://www.zhaolab.org/psRNATarget/analysis?function=3), [help](https://www.zhaolab.org/psRNATarget/help)
+- *Acropora digitifera* annotation resource: [iracooke/acropora_digitifera](https://github.com/iracooke/acropora_digitifera)
 - edgeR: [Bioconductor](https://bioconductor.org/packages/release/bioc/html/edgeR.html)
 - limma: [Bioconductor](https://bioconductor.org/packages/release/bioc/html/limma.html)
 - ComplexHeatmap: [Bioconductor](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html)
