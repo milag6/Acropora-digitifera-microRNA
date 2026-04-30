@@ -1,27 +1,8 @@
 # Acropora digitifera microRNA workflow record
 
-This folder is the publication-facing record of the microRNA workflow used for the paper figures.
+This repository records the microRNA workflow used for the paper figures.
 
-It is meant to do three things:
-
-- show the order of the workflow
-- show which files move between steps
-- show enough of the code and logic that another reader can follow what was done and adapt it to their own files
-
-The files here are record-only files. The code blocks are shown as plain `r` and `bash` fences on purpose. They are not machine-specific rerun files.
-
-## What was stripped out
-
-- full local or HPC machine paths
-- saved `.Rds` objects and temporary exports
-- exploratory side branches that did not feed the paper figures
-- ad hoc manual cleanup lists that were not part of the core method
-
-## What was kept
-
-- relative file names so the handoff between steps is understandable
-- the main matching, naming, normalization, model-fitting, correlation, and heatmap logic
-- the figure previews used in the paper-facing record
+The code blocks are shown as plain `r` and `bash` fences so the workflow is easy to read on GitHub.
 
 ## Reading order
 
