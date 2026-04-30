@@ -19,7 +19,7 @@ documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHe
 - `acropora_STAR_gene_counts.rn.tsv`
 - `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
 - `annotation_table.tsv`
-- `protein_to_gene_using_gpff_with_excel_magic.xlsx`
+- `protein_to_gene_using_gpff.xlsx`
 
 ## 1. Restrict the matrices to the developmental-stage subset
 

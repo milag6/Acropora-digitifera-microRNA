@@ -22,7 +22,7 @@ documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHe
 - `acropora_STAR_gene_counts.rn.tsv`
 - `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
 - `annotation_table.tsv`
-- `protein_to_gene_using_gpff_with_excel_magic.xlsx`
+- `protein_to_gene_using_gpff.xlsx`
 
 ## 1. Load the target-prediction and annotation tables
 
@@ -47,7 +47,7 @@ AD_RNA_SEQ_counts <- AD_RNA_SEQ_counts[-c(1, 2, 3, 4), ]
 
 annotation_table <- read.delim("annotation_table.tsv")
 targets <- read_excel("2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx")
-protein_to_gene <- read_excel("protein_to_gene_using_gpff_with_excel_magic.xlsx")
+protein_to_gene <- read_excel("protein_to_gene_using_gpff.xlsx")
 
 # Join the predicted targets back to the protein and annotation tables so the
 # surviving pairs keep readable labels in the final heatmap.

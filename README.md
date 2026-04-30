@@ -69,7 +69,7 @@ These are the project files directly referred to in the record.
   Target-prediction output generated with [psRNATarget](https://www.zhaolab.org/psRNATarget/analysis?function=3) and used in the correlation steps.
 - `annotation_table.tsv`
   Annotation table used to attach protein-level annotation to targets, based on the *Acropora digitifera* annotation resource described at [iracooke/acropora_digitifera](https://github.com/iracooke/acropora_digitifera).
-- `protein_to_gene_using_gpff_with_excel_magic.xlsx`
+- `protein_to_gene_using_gpff.xlsx`
   Lookup table linking proteins and transcript accessions.
 
 ## Figures included in this folder
