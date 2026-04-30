@@ -66,7 +66,7 @@ These are the project files directly referred to in the record.
 - `samples.tsv`
   RNA-seq sample metadata.
 - `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
-  psRNATarget output used in the correlation steps.
+  Target-prediction output generated with [psRNATarget](https://www.zhaolab.org/psRNATarget/analysis?function=3) and used in the correlation steps.
 - `annotation_table.tsv`
   Annotation table used to attach protein-level annotation to targets.
 - `protein_to_gene_using_gpff_with_excel_magic.xlsx`
@@ -87,7 +87,7 @@ These are the project files directly referred to in the record.
 
 - miRDeep2: [documentation](https://www.mdc-berlin.de/content/mirdeep2-documentation), [GitHub](https://github.com/rajewsky-lab/mirdeep2)
 - Bowtie: [manual](https://bowtie-bio.sourceforge.net/manual.shtml)
-- psRNATarget: [server](https://www.zhaolab.org/psRNATarget/home), [help](https://www.zhaolab.org/psRNATarget/help)
+- psRNATarget: [server](https://www.zhaolab.org/psRNATarget/analysis?function=3), [help](https://www.zhaolab.org/psRNATarget/help)
 - edgeR: [Bioconductor](https://bioconductor.org/packages/release/bioc/html/edgeR.html)
 - limma: [Bioconductor](https://bioconductor.org/packages/release/bioc/html/limma.html)
 - ComplexHeatmap: [Bioconductor](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html)
