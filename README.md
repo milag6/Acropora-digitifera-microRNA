@@ -1,27 +1,27 @@
 # Acropora digitifera microRNA workflow record
 
-This repository records the microRNA workflow used for the paper figures.
+This repository records the analysis of miRNA expression during early development and settlement in the coral *Acropora digitifera*, from unfertilised eggs through larval stages to 24 h after exposure to a settlement cue. The workflow combines miRNA discovery, known-versus-novel annotation, miRNA differential expression, mRNA expression analysis, target prediction, and miRNA-mRNA correlation analyses to identify candidate regulatory interactions across developmental and settlement transitions.
 
 The code blocks are shown as plain `r` and `bash` fences so the workflow is easy to read on GitHub.
 
 ## Reading order
 
 1. `00_small_rna_hpc_processing_record.md`
-   This is the HPC preprocessing and miRDeep2 discovery step that produced the raw candidate table.
+   This is the small-RNA preprocessing and miRDeep2 discovery step that produced the raw candidate miRNA table.
 2. `01_known_or_novel_alignment_and_naming_record.md`
-   This is the custom matching and naming step that turned the raw candidate table into the final named miRNA table.
+   This is the custom matching and naming step that compared mature sequences to known cnidarian miRNAs and produced the final named miRNA table.
 3. `02_miRNA_differential_expression_record.md`
-   This is the miRNA count-matrix workflow that produced Figure 3, Figure 4, and Figure S1.
+   This is the miRNA differential-expression workflow across developmental and settlement stages.
 4. `03_mRNA_heatmap_record.md`
-   This is the RNA-seq differential-expression workflow that produced Figure 1.
+   This is the RNA-seq differential-expression workflow used to define the mRNA expression patterns compared with the miRNA data.
 5. `04_negative_correlation_all_stages_record.md`
-   This is the all-stage negative-correlation workflow that produced Figure S2.
+   This is the all-stage negative-correlation analysis between miRNAs and predicted target mRNAs.
 6. `05_negative_correlation_developmental_record.md`
-   This is the developmental negative-correlation workflow that produced Figure 5.
+   This is the developmental-stage negative-correlation analysis used for the main negative-correlation comparison.
 7. `06_positive_correlation_all_stages_record.md`
-   This is the all-stage positive-correlation workflow that produced Figure S3.
+   This is the all-stage positive-correlation analysis between miRNAs and predicted target mRNAs.
 8. `07_positive_correlation_developmental_record.md`
-   This is the developmental positive-correlation workflow that produced Figure 6.
+   This is the developmental-stage positive-correlation analysis used for the main positive-correlation comparison.
 
 ## Main file handoffs
 
