@@ -18,9 +18,13 @@ The full environment setup was left out on purpose. What is kept here is the com
 
 ## 1. Clean genome FASTA headers if needed
 
+The genome FASTA used for mapping needed headers without spaces.
+
 ```bash
 GENOME="GCA_000222465.2_Adig_1.1_genomic.fna"
 
+# Strip trailing description text from FASTA headers so the genome identifiers
+# stay simple during the mapping and discovery steps.
 if grep -qE '^>.*[[:space:]]' "${GENOME}"; then
   sed '/^>/ s/[[:space:]].*$//' "${GENOME}" >             GCA_000222465.2_Adig_1.1_genomic.noSpace.fna
 fi
@@ -34,15 +38,19 @@ bowtie-build           GCA_000222465.2_Adig_1.1_genomic.fna           GCA_000222
 
 ## 3. Collapse, trim, and map reads with `mapper.pl`
 
+This step uses the sample manifest and genome index to generate the collapsed read FASTA and the `.arf` mapping file required by miRDeep2.
+
 ```bash
+# Collapse identical reads, trim the adapter, and map the retained reads to the
+# genome before the miRDeep2 discovery step.
 mapper.pl config_2025.txt           -d -e -i -j           -k TGGAATTCTCGGGTGCCAAGG           -l 18           -h -m -n           -p GCA_000222465.2_Adig_1.1_genomic.fna           -s reads6.fa           -t reads_vs_genome6.arf
 ```
-
-This is the step that creates the collapsed read FASTA and the mapped `.arf` file required by miRDeep2.
 
 ## 4. Run miRDeep2 discovery
 
 ```bash
+# Use the collapsed reads, genome mappings, and curated known-miRNA reference
+# to score candidate precursors in the miRDeep2 run.
 miRDeep2.pl           reads6.fa           GCA_000222465.2_Adig_1.1_genomic.noSpace.fna           reads_vs_genome6.arf           clean_milRNA_known_for_paper_quantifier.fasta           none           none           -g -1
 ```
 
@@ -52,4 +60,4 @@ The key output of this step was the raw miRDeep2 result table:
 
 - `result_23_11_2025_t_13_41_12.xlsx`
 
-The later `quantifier.pl` command is shown in Step 01 because it uses the mature-miRNA FASTA created only after the naming step was finished.
+The later `quantifier.pl` command is shown in Step 01 because it used the mature-miRNA FASTA created only after the naming step was finished.
