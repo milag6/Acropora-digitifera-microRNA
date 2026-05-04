@@ -141,28 +141,24 @@ The last shell step merged the per-sample STAR `ReadsPerGene.out.tab` files into
 init=$(ls -1 | head -1)
 echo -e "Sample\n$(cat ${init}/*Gene*tab)" | \
   awk '{ print $1 }' \
-  > acropora_STAR_gene_counts.tsv
+  > acropora_STAR_gene_counts.rn.tsv
 
 # Add one sample column at a time by joining on the gene identifier.
 for dir in *; do
   name=$(echo ${dir} | sed 's|.*gtf/||')
-  if [ ${name} != "acropora_STAR_gene_counts.tsv" ]; then
+  if [ ${name} != "acropora_STAR_gene_counts.rn.tsv" ]; then
     join -t $'\t' \
-      acropora_STAR_gene_counts.tsv \
+      acropora_STAR_gene_counts.rn.tsv \
       <(
         echo -e "Sample\t${name}\t${name}\t${name}\n$(cat ${name}/*Gene*tab)" | \
           awk -v OFS='\t' '{ print $1, $2 }'
       ) \
       >> acropora_STAR_gene_counts.tmp
-    mv acropora_STAR_gene_counts.tmp acropora_STAR_gene_counts.tsv
+    mv acropora_STAR_gene_counts.tmp acropora_STAR_gene_counts.rn.tsv
   fi
 done
 ```
 
 ## Output carried into the downstream RNA analysis
-
-- `acropora_STAR_gene_counts.tsv`
-
-This upstream count matrix later fed into the project copy used in the downstream RNA and correlation analyses:
 
 - `acropora_STAR_gene_counts.rn.tsv`
