@@ -1,8 +1,8 @@
-06 — positive correlation across all stages
+07 — positive correlation across all stages
 ================
 
 This step uses the same join and matrix-preparation framework as Step
-04, but keeps predicted miRNA-target pairs with positive correlation
+05, but keeps predicted miRNA-target pairs with positive correlation
 across all stages. This produced the supplementary positive-correlation
 figure.
 
@@ -15,7 +15,7 @@ documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHe
 ## Main inputs
 
 - significant miRNA matrix from Step 02
-- significant mRNA matrix from Step 03
+- significant mRNA matrix from Step 04
 - `acropora_STAR_gene_counts.rn.tsv`
 - `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
 - `annotation_table.tsv`
@@ -24,7 +24,7 @@ documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHe
 ## 1. Reuse the all-stage normalization and alignment of miRNA and RNA samples
 
 The all-stage positive-correlation workflow uses the same matrix
-preparation as Step 04: quantile-normalized miRNA counts, RNA replicate
+preparation as Step 05: quantile-normalized miRNA counts, RNA replicate
 averaging into the same stage labels, and the same target annotation
 joins.
 
@@ -102,7 +102,7 @@ cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
   left_join(targets_annotated_AD, by = "pairnames") |>
   dplyr::select(
     miRNA, gene_name, pairnames, Cross.reference..GeneID., stat, pval, uniprot_id, ebp,
-    Target_Desc., protein_nam_IRA, Protein.names, Gene.names, Organism, Target_Acc.
+    Target_Desc., protein_name, Protein.names, Gene.names, Organism, Target_Acc.
   ) |>
   distinct() |>
   mutate(

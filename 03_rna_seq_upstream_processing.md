@@ -1,3 +1,6 @@
+03 — RNA-seq upstream processing
+================
+
 This file describes the upstream RNA-seq processing that produced the gene-count matrix later used in the mRNA expression and miRNA-mRNA correlation analyses. The workflow covered raw read QC, trimming, STAR genome indexing, STAR mapping, mapping QC, and assembly of the final multi-sample count table.
 
 For software details, see [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/), [Trim Galore](https://github.com/FelixKrueger/TrimGalore), [STAR](https://github.com/alexdobin/STAR), [samtools](https://www.htslib.org/doc/samtools.html), [RSeQC](https://rseqc.sourceforge.net/), and [MultiQC](https://docs.seqera.io/multiqc/).

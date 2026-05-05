@@ -1,8 +1,8 @@
-04 — negative correlation across all stages
+05 — negative correlation across all stages
 ================
 
 This step combines the significant miRNA set from Step 02, the
-significant mRNA set from Step 03, and the target-prediction tables. It
+significant mRNA set from Step 04, and the target-prediction tables. It
 keeps predicted miRNA-target pairs with negative correlation across all
 stages and builds the supplementary all-stage negative-correlation
 heatmap.
@@ -16,7 +16,7 @@ documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHe
 ## Main inputs
 
 - significant miRNA matrix from Step 02
-- significant mRNA matrix from Step 03
+- significant mRNA matrix from Step 04
 - `acropora_STAR_gene_counts.rn.tsv`
 - `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
 - `annotation_table.tsv`
@@ -53,7 +53,7 @@ targets_WITH_PROT_NAME <- targets |>
   left_join(protein_to_gene |> rename(Target_Acc. = coded_by))
 
 targets_annotated_AD <- targets_WITH_PROT_NAME |>
-  left_join(annotation_table |> rename(protein_nam_IRA = adi_id))
+  left_join(annotation_table |> rename(protein_name = adi_id))
 
 miRNA_targets <- targets_annotated_AD |>
   dplyr::select(miRNA_Acc., Target_Acc., Expectation)
@@ -141,7 +141,7 @@ cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
   left_join(targets_annotated_AD, by = "pairnames") |>
   dplyr::select(
     miRNA, gene_name, pairnames, Cross.reference..GeneID., stat, pval, uniprot_id, ebp,
-    Target_Desc., protein_nam_IRA, Protein.names, Gene.names, Organism, Target_Acc.
+    Target_Desc., protein_name, Protein.names, Gene.names, Organism, Target_Acc.
   ) |>
   distinct() |>
   mutate(

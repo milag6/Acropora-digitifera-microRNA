@@ -1,4 +1,4 @@
-03 — mRNA differential expression heatmap
+04 — mRNA differential expression heatmap
 ================
 
 This step used the RNA-seq count table and RNA sample metadata to fit
