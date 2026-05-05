@@ -143,8 +143,8 @@ contr.matrix <- makeContrasts(
 )
 
 v2 <- voom(dge_norm, design_all2, plot = FALSE)
-# Tank is treated as the blocking factor so stage contrasts are estimated after
-# accounting for within-tank correlation.
+# Tank is used as a blocking factor so samples from the same tank are not
+# treated as independent in the stage-contrast model.
 dupCor <- duplicateCorrelation(v2, design_all2, block = metaDataAD_all_no24$tank)
 
 vfit2 <- lmFit(

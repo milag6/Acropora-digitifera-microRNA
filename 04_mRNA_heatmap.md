@@ -94,8 +94,8 @@ contr.matrix <- makeContrasts(
 )
 
 v2 <- voom(dge_norm, design_all2, plot = FALSE)
-# Tank was again used as the blocking factor so the RNA stage contrasts were
-# estimated after accounting for within-tank correlation.
+# Tank was again used as a blocking factor so samples from the same tank were
+# not treated as independent in the RNA stage-contrast model.
 dupCor <- duplicateCorrelation(v2, design_all2, block = RNA_SEQ_metadata$tank)
 
 vfit2 <- lmFit(
