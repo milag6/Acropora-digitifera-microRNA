@@ -1,4 +1,4 @@
-new_name,old_name,stage_detailed,tank,st_num,stage,tpf,hpf,st_num_heatmap,tankst_num,names_on_HPC
+new_name,old_name,stage_detailed,tank,st_num,stage,tpf,hpf,st_num_heatmap,tankst_num,source_sample_name
 AD_01,2_S24,Adult coral,AD1,31,AD,A,A hpf,31,p31,A01
 AD_02,7_S25,Adult coral,AD2,31,AD,A,A hpf,31,p31,A02
 AD_101,A0_S1,unfertilised eggs ,A,0,UO,0,0 hpf,0,A0,A03

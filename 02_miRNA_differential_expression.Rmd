@@ -44,7 +44,7 @@ metaDataAD_all1 <- as.data.frame(metaDataAD_all[, -1])
 rownames(metaDataAD_all1) <- metaDataAD_all$new_name
 metaDataAD_all <- metaDataAD_all1
 
-idx <- match(colnames(AD_data_all), metaDataAD_all$names_on_HPC)
+idx <- match(colnames(AD_data_all), metaDataAD_all$source_sample_name)
 colnames(AD_data_all) <- rownames(metaDataAD_all)[idx]
 ```
 

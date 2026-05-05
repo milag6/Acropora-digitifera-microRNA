@@ -6,7 +6,7 @@ The code blocks are shown as plain `r` and `bash` fences so the workflow is easy
 
 ## Reading order
 
-1. `00_small_rna_hpc_processing.md`
+1. `00_small_rna_preprocessing.md`
    This is the small-RNA preprocessing and miRDeep2 discovery step that produced the raw candidate miRNA table.
 2. `01_known_or_novel_alignment_and_naming.md`
    This is the custom matching and naming step that compared mature sequences to known cnidarian miRNAs and produced the final named miRNA table.
