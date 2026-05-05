@@ -1,18 +1,12 @@
-03 — mRNA differential expression heatmap
-================
+---
+title: "04 — mRNA differential expression heatmap"
+output:
+  github_document: default
+---
 
-# Step 03 — mRNA differential expression heatmap
+This step used the RNA-seq count table and RNA sample metadata to fit the mRNA limma-voom model and generate the final RNA heatmap used in the paper.
 
-This step used the RNA-seq count table and RNA sample metadata to fit
-the mRNA limma-voom model and generate the final RNA heatmap used in the
-paper.
-
-For model-fitting details, see the [edgeR
-documentation](https://bioconductor.org/packages/release/bioc/html/edgeR.html)
-and the [limma
-documentation](https://bioconductor.org/packages/release/bioc/html/limma.html).
-For the heatmap layout, see the [ComplexHeatmap
-documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+For model-fitting details, see the [edgeR documentation](https://bioconductor.org/packages/release/bioc/html/edgeR.html) and the [limma documentation](https://bioconductor.org/packages/release/bioc/html/limma.html). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
 ## Main inputs
 
@@ -21,7 +15,7 @@ documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHe
 
 ## 1. Load the RNA-seq count matrix and metadata
 
-``` r
+```r
 library(tidyverse)
 library(edgeR)
 library(limma)
@@ -41,10 +35,9 @@ RNA_SEQ_metadata$st_num <- as.factor(RNA_SEQ_metadata$st_num)
 
 ## 2. Fit the base RNA-seq model
 
-This first model created the expression object used as the base for the
-final heatmap.
+This first model created the expression object used as the base for the final heatmap.
 
-``` r
+```r
 design_rnaseq <- model.matrix(~0 + st_num, data = RNA_SEQ_metadata)
 colnames(design_rnaseq) <- make.names(colnames(design_rnaseq))
 
@@ -60,7 +53,7 @@ efit_all_RNASEQ <- eBayes(fit)
 
 ## 3. Fit the stage-contrast model with tank as the blocking factor
 
-``` r
+```r
 design_all2 <- model.matrix(~0 + st_num, data = RNA_SEQ_metadata)
 colnames(design_all2) <- make.names(colnames(design_all2))
 
@@ -113,7 +106,7 @@ efit2 <- eBayes(vfit2)
 
 ## 4. Extract the significant mRNA set used for the heatmap
 
-``` r
+```r
 ttcols_df_rnaseq <- function(tt) {
   tt |> rownames_to_column("mRNA") |>
     dplyr::select(mRNA, P.Value, adj.P.Val) |>
@@ -135,7 +128,7 @@ f_test_sigfor_heatmap_z_mat <- as.matrix(f_test_sigfor_heatmap_z)
 
 ## 5. Keep the gene set plotted in the final RNA heatmap
 
-``` r
+```r
 genes_to_plot <- c(
   "XM_015921219.1", "XM_015913746.1", "XM_015897818.1", "XM_015903342.1",
   "XM_015922795.1", "XM_015909063.1", "XM_015908676.1", "XM_015896338.1",
@@ -152,7 +145,7 @@ subset_mat <- f_test_sigfor_heatmap_z_mat[rownames(f_test_sigfor_heatmap_z_mat) 
 
 ## 6. Draw the final RNA heatmap
 
-``` r
+```r
 splitRNA <- c(rep("B", 5), rep("C", 2), rep("D", 6), rep("E", 10))
 
 un_tpfRNA <- c(
@@ -210,4 +203,4 @@ selected_genes_with_prot_name_and_gene_name <- Heatmap(
 draw(selected_genes_with_prot_name_and_gene_name)
 ```
 
-![](record_only_files/figure-gfm/figure_01_rna_heatmap.png)
+![](figures/figure_01_rna_heatmap.png)

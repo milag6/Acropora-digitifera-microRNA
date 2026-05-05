@@ -1,14 +1,17 @@
----
-title: "06 — positive correlation across all stages"
-output:
-  github_document: default
----
+04 — negative correlation across all stages
+================
 
-# Step 06 — Positive correlation across all stages
+This step combines the significant miRNA set from Step 02, the
+significant mRNA set from Step 03, and the target-prediction tables. It
+keeps predicted miRNA-target pairs with negative correlation across all
+stages and builds the supplementary all-stage negative-correlation
+heatmap.
 
-This step uses the same join and matrix-preparation framework as Step 04, but keeps predicted miRNA-target pairs with positive correlation across all stages. This produced the supplementary positive-correlation figure.
-
-For the target-prediction software and output format, see [psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
+For the target-prediction software and output format, see
+[psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help
+page](https://www.zhaolab.org/psRNATarget/help). For the heatmap layout,
+see the [ComplexHeatmap
+documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
 ## Main inputs
 
@@ -19,17 +22,61 @@ For the target-prediction software and output format, see [psRNATarget](https://
 - `annotation_table.tsv`
 - `protein_to_gene_using_gpff.xlsx`
 
-## 1. Reuse the all-stage normalization and alignment of miRNA and RNA samples
+## 1. Load the target-prediction and annotation tables
 
-The all-stage positive-correlation workflow uses the same matrix preparation as Step 04: quantile-normalized miRNA counts, RNA replicate averaging into the same stage labels, and the same target annotation joins.
+``` r
+library(tidyverse)
+library(matrixStats)
+library(readxl)
+library(preprocessCore)
+library(HybridMTest)
+library(ComplexHeatmap)
+library(circlize)
 
-```r
+AD_miRNA <- AD_data_all |> as.data.frame()
+
+acropora_STAR_gene_counts <- read.delim("acropora_STAR_gene_counts.rn.tsv")
+AD_RNA_SEQ_counts <- acropora_STAR_gene_counts |>
+  column_to_rownames("Sample") |>
+  as.data.frame()
+# The first four non-expression rows from the STAR export are dropped before the
+# RNA matrix is used in the correlation scan.
+AD_RNA_SEQ_counts <- AD_RNA_SEQ_counts[-c(1, 2, 3, 4), ]
+
+annotation_table <- read.delim("annotation_table.tsv")
+targets <- read_excel("2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx")
+protein_to_gene <- read_excel("protein_to_gene_using_gpff.xlsx")
+
+# Join the predicted targets back to the protein and annotation tables so the
+# surviving pairs keep readable labels in the final heatmap.
+targets_WITH_PROT_NAME <- targets |>
+  left_join(protein_to_gene |> rename(Target_Acc. = coded_by))
+
+targets_annotated_AD <- targets_WITH_PROT_NAME |>
+  left_join(annotation_table |> rename(protein_nam_IRA = adi_id))
+
+miRNA_targets <- targets_annotated_AD |>
+  dplyr::select(miRNA_Acc., Target_Acc., Expectation)
+
+miRNA_targets$pairnames <- paste(miRNA_targets$miRNA_Acc., miRNA_targets$Target_Acc., sep = "_")
+targets_annotated_AD$pairnames <- paste(targets_annotated_AD$miRNA_Acc., targets_annotated_AD$Target_Acc., sep = "_")
+```
+
+## 2. Normalize the miRNA and RNA matrices for correlation
+
+In the all-stage version, the RNA replicates from the later stages were
+averaged into the stage labels used by the miRNA data before the
+correlation step.
+
+``` r
 AD_miRNA_norm <- normalize.quantiles(as.matrix(AD_miRNA), copy = TRUE)
 rownames(AD_miRNA_norm) <- rownames(AD_miRNA)
 colnames(AD_miRNA_norm) <- colnames(AD_miRNA)
 AD_miRNA_norm <- as.data.frame(AD_miRNA_norm)
 
 AD_RNA_SEQ_counts_for_corr <- AD_RNA_SEQ_counts
+# Later RNA replicates are averaged into the same stage labels used in the
+# miRNA matrix before the pairwise scan is run.
 AD_RNA_SEQ_counts_for_corr$AD_42 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_107, AD_130, AD_153)), na.rm = TRUE)
 AD_RNA_SEQ_counts_for_corr$AD_43 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_108, AD_131, AD_154)), na.rm = TRUE)
 AD_RNA_SEQ_counts_for_corr$AD_44 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_109, AD_132, AD_155)), na.rm = TRUE)
@@ -39,8 +86,7 @@ AD_RNA_SEQ_counts_for_corr$AD_48 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, 
 AD_RNA_SEQ_counts_for_corr$AD_49 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_115, AD_138, AD_161)), na.rm = TRUE)
 AD_RNA_SEQ_counts_for_corr$AD_50 <- rowMeans(subset(AD_RNA_SEQ_counts_for_corr, select = c(AD_117, AD_140, AD_163)), na.rm = TRUE)
 
-# Later RNA replicates are averaged into the same stage labels used in the
-# miRNA matrix before the positive-correlation scan is run.
+# Once those stage means exist, the original replicate columns are removed.
 AD_RNA_SEQ_counts_for_corr_use <- AD_RNA_SEQ_counts_for_corr |>
   dplyr::select(
     -AD_107, -AD_130, -AD_153,
@@ -66,11 +112,12 @@ AD_miRNA_norm <- AD_miRNA_norm |> dplyr::select(-AD_01, -AD_02, -AD_45)
 AD_miRNA_norm <- as.matrix(AD_miRNA_norm)
 ```
 
-## 2. Keep predicted pairs with positive correlation
+## 3. Run the pairwise correlation scan and keep predicted negative pairs
 
-The only key change from the negative-correlation step is the sign filter: here the code keeps pairs with `stat >= 0.5`.
+The correlation was run one miRNA at a time against all mRNAs, then
+filtered to predicted target pairs with `p < 0.05` and `stat <= -0.5`.
 
-```r
+``` r
 cor_function <- function(x) {
   row.pearson(AD_mRNA_norm, AD_miRNA_norm[x, ]) |>
     add_column(miRNA = rownames(AD_miRNA_norm)[x]) |>
@@ -81,17 +128,15 @@ cor_function <- function(x) {
       "target", "not a target"
     )) |>
     subset(pval < 0.05) |>
-    subset(stat >= 0.5) |>
+    subset(stat <= -0.5) |>
     subset(exp_or_target != "not a target")
 }
 
 cor_dataframe_from_lapply_rbind <- do.call(rbind, lapply(1:157, cor_function))
 cor_dataframe_from_lapply_rbind <- na.omit(cor_dataframe_from_lapply_rbind)
-```
 
-## 3. Annotate the correlated targets and build the paired matrices
-
-```r
+# The surviving correlation pairs are rejoined to the target table so each pair
+# keeps its predicted target annotation for the later heatmap labels.
 cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
   left_join(targets_annotated_AD, by = "pairnames") |>
   dplyr::select(
@@ -106,7 +151,11 @@ cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
       paste0(Target_Acc., " ", Protein.names)
     )
   )
+```
 
+## 4. Restrict the significant miRNA and mRNA matrices to the correlated predicted pairs
+
+``` r
 f_test_sigfor_heatmap_miRNA_dev <- f_test_sigfor_heatmap_miRNA
 f_test_sigfor_heatmap_mRNA_dev <- f_test_sigfor_heatmap_mRNA
 
@@ -114,15 +163,17 @@ f_test_sigfor_heatmap_miRNA_dev_z <- (f_test_sigfor_heatmap_miRNA_dev - rowMeans
   (rowSds(as.matrix(f_test_sigfor_heatmap_miRNA_dev)))[row(f_test_sigfor_heatmap_miRNA_dev)]
 f_test_sigfor_heatmap_mRNA_dev_z <- (f_test_sigfor_heatmap_mRNA_dev - rowMeans(f_test_sigfor_heatmap_mRNA_dev)) /
   (rowSds(as.matrix(f_test_sigfor_heatmap_mRNA_dev)))[row(f_test_sigfor_heatmap_mRNA_dev)]
-```
 
-## 4. Draw the all-stage positive-correlation heatmap
+cor_dataframe_from_lapply_rbind_annotated$Target_Desc. <- gsub(
+  "PREDICTED: Acropora digitifera ", "",
+  cor_dataframe_from_lapply_rbind_annotated$Target_Desc.
+)
 
-```r
 # Only one displayed row label per target gene is kept before the paired
-# miRNA and mRNA matrices are assembled.
+# matrices are assembled.
 corr_miRNA_target <- cor_dataframe_from_lapply_rbind_annotated |>
   dplyr::select(miRNA, gene_name, new_rowname)
+
 corr_miRNA_target_names <- corr_miRNA_target[!duplicated(corr_miRNA_target$gene_name), ]
 
 AD_miRNA_norm_cor_only <- f_test_sigfor_heatmap_miRNA_dev_z |>
@@ -138,22 +189,45 @@ AD_mRNA_norm_cor_for_heatmap <- corr_miRNA_target_names |>
   left_join(AD_mRNA_norm_cor_only, by = "gene_name") |>
   dplyr::select(-miRNA, -gene_name)
 
+# Target descriptions are shortened and deduplicated so the mRNA panel keeps
+# readable row names in the final figure.
+AD_mRNA_norm_cor_for_heatmap$new_rowname1 <- gsub("\\(.*", "", AD_mRNA_norm_cor_for_heatmap$new_rowname)
+AD_mRNA_norm_cor_for_heatmap$new_rowname3 <- make.names(AD_mRNA_norm_cor_for_heatmap$new_rowname1, unique = TRUE)
+AD_mRNA_norm_cor_for_heatmap$new_rowname3 <- gsub(".", " ", AD_mRNA_norm_cor_for_heatmap$new_rowname3, fixed = TRUE)
+AD_mRNA_norm_cor_for_heatmap <- AD_mRNA_norm_cor_for_heatmap |> filter(!grepl("uncharacterized", new_rowname3))
+rownames(AD_mRNA_norm_cor_for_heatmap) <- AD_mRNA_norm_cor_for_heatmap$new_rowname3
+AD_mRNA_norm_cor_for_heatmap1 <- AD_mRNA_norm_cor_for_heatmap |> dplyr::select(-new_rowname)
+
 rownames(AD_miRNA_norm_cor_only) -> AD_miRNA_norm_cor_only$miRNA
 AD_miRNA_norm_cor_for_heatmap <- corr_miRNA_target_names |>
   left_join(AD_miRNA_norm_cor_only, by = "miRNA") |>
   dplyr::select(-gene_name)
 
-# The final figure keeps the same paired layout as the negative-correlation
-# plots, but for positively correlated target pairs.
-heatmap_positive_all <- Heatmap(
-  as.matrix(AD_miRNA_norm_cor_for_heatmap |> dplyr::select(-miRNA, -new_rowname)),
+AD_miRNA_norm_cor_for_heatmap$new_rowname1 <- gsub("\\(.*", "", AD_miRNA_norm_cor_for_heatmap$miRNA)
+AD_miRNA_norm_cor_for_heatmap$new_rowname3 <- make.names(AD_miRNA_norm_cor_for_heatmap$new_rowname1, unique = TRUE)
+rownames(AD_miRNA_norm_cor_for_heatmap) <- AD_miRNA_norm_cor_for_heatmap$new_rowname3
+AD_miRNA_norm_cor_for_heatmap1 <- AD_miRNA_norm_cor_for_heatmap |> dplyr::select(-miRNA, -new_rowname)
+```
+
+## 5. Draw the all-stage negative-correlation heatmap
+
+The workflow summary keeps the main paired-heatmap structure below.
+The original file contained many detailed annotation objects and label
+adjustments; the essential plot structure is the paired miRNA and mRNA
+heatmaps built from the filtered matrices above.
+
+``` r
+# The final figure keeps the paired layout: miRNAs on the left and their
+# predicted negatively correlated targets on the right.
+heatmap_negative_all <- Heatmap(
+  as.matrix(AD_miRNA_norm_cor_for_heatmap1),
   name = "miRNA"
 ) + Heatmap(
-  as.matrix(AD_mRNA_norm_cor_for_heatmap |> dplyr::select(-new_rowname)),
+  as.matrix(AD_mRNA_norm_cor_for_heatmap1),
   name = "mRNA"
 )
 
-draw(heatmap_positive_all)
+draw(heatmap_negative_all)
 ```
 
-![](record_only_files/figure-gfm/figure_s03_positive_correlation_all_stages.png)
+![](figures/figure_s02_negative_correlation_all_stages.png)

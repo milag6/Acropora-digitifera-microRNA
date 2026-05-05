@@ -1,15 +1,10 @@
 00 — small RNA preprocessing and miRDeep2 discovery
 ================
 
-# Step 00 — Small RNA preprocessing and miRDeep2 discovery
-
 This is the command-line part of the workflow that happened before the R
 analysis files. It prepares the genome reference, collapses and maps the
 small-RNA reads, and runs miRDeep2 to generate the raw candidate table
 used in Step 01.
-
-The full environment setup was left out on purpose. What is kept here is
-the command path itself and the files that moved into the next step.
 
 For software details, see the [miRDeep2
 documentation](https://www.mdc-berlin.de/content/mirdeep2-documentation),
