@@ -16,7 +16,7 @@ manual](https://bowtie-bio.sourceforge.net/manual.shtml).
 
 - `GCA_000222465.2_Adig_1.1_genomic.fna`
 - `config_2025.txt`
-- `clean_milRNA_known_for_paper_quantifier.fasta`
+- `known_cnidarian_mature_miRNAs.fasta`
 
 ## 1. Clean genome FASTA headers if needed
 
@@ -83,7 +83,7 @@ miRDeep2.pl \
   reads6.fa \
   GCA_000222465.2_Adig_1.1_genomic.noSpace.fna \
   reads_vs_genome6.arf \
-  clean_milRNA_known_for_paper_quantifier.fasta \
+  known_cnidarian_mature_miRNAs.fasta \
   none \
   none \
   -g -1

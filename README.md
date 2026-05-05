@@ -53,7 +53,7 @@ These copied support files are kept in `dependencies/`.
 
 - `dependencies/config_2025.txt`
   Sample manifest used in the small-RNA preprocessing step.
-- `dependencies/clean_milRNA_known_for_paper_quantifier.fasta`
+- `dependencies/known_cnidarian_mature_miRNAs.fasta`
   Curated mature-miRNA FASTA assembled from published cnidarian datasets and the current study. The parsed source table cites Krishna et al. 2013, Liew et al. 2014, Moran et al. 2014, Gajigan and Conaco 2017, Urbarova et al. 2018, Praher et al. 2021, and related cnidarian entries retained for this workflow.
 - `dependencies/result_23_11_2025_t_13_41_12.xlsx`
   Raw miRDeep2 discovery result table.

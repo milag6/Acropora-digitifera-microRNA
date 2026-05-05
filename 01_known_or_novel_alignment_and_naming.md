@@ -23,13 +23,13 @@ repository](https://github.com/rajewsky-lab/mirdeep2).
 ## Main inputs
 
 - `result_23_11_2025_t_13_41_12.xlsx`
-- `clean_milRNA_known_for_paper_quantifier.fasta`
+- `known_cnidarian_mature_miRNAs.fasta`
 
-The file `clean_milRNA_known_for_paper_quantifier.fasta` is the curated
+The file `known_cnidarian_mature_miRNAs.fasta` is the curated
 mature-miRNA reference used for the known-or-novel comparison. It was
 assembled from published cnidarian miRNA datasets, including Krishna et
-al. 2013, Liew et al. 2014, Moran et al. 2014, Gajigan and Conaco 2017,
-Urbarova et al. 2018, and Praher et al. 2021, together with entries
+al. 2013, Liew et al. 2014, Moran et al. 2014, Gajigan and Conaco 2017,
+Urbarova et al. 2018, and Praher et al. 2021, together with entries
 retained from the current study.
 
 ## 1. Load the raw miRDeep2 table
@@ -48,7 +48,7 @@ The known reference FASTA was read into two vectors: one for the names
 and one for the sequences.
 
 ``` r
-known_fasta <- "clean_milRNA_known_for_paper_quantifier.fasta"
+known_fasta <- "known_cnidarian_mature_miRNAs.fasta"
 lines <- readLines(known_fasta)
 
 k_names <- character()
@@ -238,10 +238,6 @@ has_match <- !is.na(miRdeep_clean$Known_match)
 drop <- is_novel & (low_score | low_count) & !has_match
 miRdeep_clean <- miRdeep_clean[!drop, ]
 ```
-
-The ad hoc manual exclusion lists were intentionally left out of this
-workflow summary. They were project-specific cleanup, not the
-core matching method itself.
 
 ## 5. Assign final names
 
