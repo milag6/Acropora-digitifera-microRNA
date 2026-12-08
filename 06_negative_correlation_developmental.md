@@ -1,9 +1,7 @@
 06 — negative correlation in developmental stages
 ================
 
-This step used the same target-prediction and annotation workflow as
-Step 05, but restricted the matrices to the developmental-stage
-comparison used for the main negative-correlation figure in the paper.
+This step uses the same target-prediction and annotation workflow as Step 05. The correlation test uses pre-settlement stages, and Figure 5 shows expression across all sampled stages.
 
 For the target-prediction software and output format, see
 [psRNATarget](https://www.zhaolab.org/psRNATarget/home) and its [help
@@ -13,10 +11,10 @@ documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHe
 
 ## Main inputs
 
-- significant miRNA matrix from Step 02
-- significant mRNA matrix from Step 04
+- `codex_stage1_objects_Ashley.rds` from Step 02
+- `codex_stage2_objects.rds` from Step 04
 - `acropora_STAR_gene_counts.rn.tsv`
-- `2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
+- `codex_2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
 - `annotation_table.tsv`
 - `protein_to_gene_using_gpff.xlsx`
 
@@ -71,7 +69,7 @@ cor_function <- function(x) {
     subset(exp_or_target != "not a target")
 }
 
-cor_dataframe_from_lapply_rbind <- do.call(rbind, lapply(1:157, cor_function))
+cor_dataframe_from_lapply_rbind <- do.call(rbind, lapply(seq_len(nrow(AD_miRNA_norm)), cor_function))
 cor_dataframe_from_lapply_rbind <- na.omit(cor_dataframe_from_lapply_rbind)
 ```
 
@@ -82,7 +80,7 @@ cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
   left_join(targets_annotated_AD, by = "pairnames") |>
   dplyr::select(
     miRNA, gene_name, pairnames, Cross.reference..GeneID., stat, pval, uniprot_id, ebp,
-    Target_Desc., protein_name, Protein.names, Gene.names, Organism, Target_Acc.
+    Target_Desc., protein_nam_IRA, Protein.names, Gene.names, Organism, Target_Acc.
   ) |>
   distinct() |>
   mutate(
@@ -93,8 +91,13 @@ cor_dataframe_from_lapply_rbind_annotated <- cor_dataframe_from_lapply_rbind |>
     )
   )
 
-f_test_sigfor_heatmap_miRNA_dev <- f_test_sigfor_heatmap_miRNA
-f_test_sigfor_heatmap_mRNA_dev <- f_test_sigfor_heatmap_mRNA
+stage1_objects <- readRDS("codex_stage1_objects_Ashley.rds")
+stage2_objects <- readRDS("codex_stage2_objects.rds")
+miRNA_sig_names <- stage1_objects$F_test_sig_adj05$miRNA
+mRNA_sig_names <- stage2_objects$F_test_sig_adj05$mRNA
+
+f_test_sigfor_heatmap_miRNA_dev <- stage1_objects$f_test_sigfor_heatmap_miRNA
+f_test_sigfor_heatmap_mRNA_dev <- stage2_objects$f_test_sigfor_heatmap_mRNA
 
 f_test_sigfor_heatmap_miRNA_dev_z <- (f_test_sigfor_heatmap_miRNA_dev - rowMeans(f_test_sigfor_heatmap_miRNA_dev)) /
   (rowSds(as.matrix(f_test_sigfor_heatmap_miRNA_dev)))[row(f_test_sigfor_heatmap_miRNA_dev)]
@@ -110,6 +113,8 @@ corr_miRNA_target_names <- corr_miRNA_target[!duplicated(corr_miRNA_target$gene_
 
 ## 4. Draw the developmental negative-correlation heatmap
 
+Black triangles mark features with a Benjamini–Hochberg adjusted differential-expression p-value below 0.05. The miRNA and mRNA panels use the lists from their respective models.
+
 ``` r
 AD_miRNA_norm_cor_only <- f_test_sigfor_heatmap_miRNA_dev_z |>
   as.data.frame() |>
@@ -122,24 +127,63 @@ AD_mRNA_norm_cor_only <- f_test_sigfor_heatmap_mRNA_dev_z |>
 rownames(AD_mRNA_norm_cor_only) -> AD_mRNA_norm_cor_only$gene_name
 AD_mRNA_norm_cor_for_heatmap <- corr_miRNA_target_names |>
   left_join(AD_mRNA_norm_cor_only, by = "gene_name") |>
-  dplyr::select(-miRNA, -gene_name)
+  dplyr::select(-miRNA)
 
 rownames(AD_miRNA_norm_cor_only) -> AD_miRNA_norm_cor_only$miRNA
 AD_miRNA_norm_cor_for_heatmap <- corr_miRNA_target_names |>
   left_join(AD_miRNA_norm_cor_only, by = "miRNA") |>
   dplyr::select(-gene_name)
 
+miRNA_sig_by_row <- setNames(AD_miRNA_norm_cor_for_heatmap$miRNA %in% miRNA_sig_names, rownames(AD_miRNA_norm_cor_for_heatmap))
+mRNA_sig_by_row <- setNames(AD_mRNA_norm_cor_for_heatmap$gene_name %in% mRNA_sig_names, rownames(AD_mRNA_norm_cor_for_heatmap))
+
+AD_miRNA_norm_cor_for_heatmap1 <- AD_miRNA_norm_cor_for_heatmap |>
+  dplyr::select(-miRNA, -new_rowname)
+AD_mRNA_norm_cor_for_heatmap1 <- AD_mRNA_norm_cor_for_heatmap |>
+  dplyr::select(-gene_name, -new_rowname)
+
+miRNA_sig_plot <- ifelse(miRNA_sig_by_row[rownames(AD_miRNA_norm_cor_for_heatmap1)], 1, NA)
+mRNA_sig_plot <- ifelse(mRNA_sig_by_row[rownames(AD_mRNA_norm_cor_for_heatmap1)], 1, NA)
+
+ha_miRNA_sig <- rowAnnotation(
+  DE = anno_points(
+    miRNA_sig_plot,
+    pch = 17,
+    size = unit(1.4, "mm"),
+    gp = gpar(col = "black"),
+    axis = FALSE,
+    ylim = c(0, 1)
+  ),
+  annotation_width = unit(2, "mm"),
+  show_annotation_name = FALSE
+)
+
+ha_mRNA_sig <- rowAnnotation(
+  DE = anno_points(
+    mRNA_sig_plot,
+    pch = 17,
+    size = unit(1.4, "mm"),
+    gp = gpar(col = "black"),
+    axis = FALSE,
+    ylim = c(0, 1)
+  ),
+  annotation_width = unit(2, "mm"),
+  show_annotation_name = FALSE
+)
+
 # The final figure keeps the paired layout used in the paper: miRNAs on the
 # left and their predicted negatively correlated targets on the right.
 heatmap_negative_development <- Heatmap(
-  as.matrix(AD_miRNA_norm_cor_for_heatmap |> dplyr::select(-miRNA, -new_rowname)),
-  name = "miRNA"
+  as.matrix(AD_miRNA_norm_cor_for_heatmap1),
+  name = "miRNA",
+  right_annotation = ha_miRNA_sig
 ) + Heatmap(
-  as.matrix(AD_mRNA_norm_cor_for_heatmap |> dplyr::select(-new_rowname)),
-  name = "mRNA"
+  as.matrix(AD_mRNA_norm_cor_for_heatmap1),
+  name = "mRNA",
+  right_annotation = ha_mRNA_sig
 )
 
 draw(heatmap_negative_development)
 ```
 
-![](figures/figure_05_negative_correlation_developmental.png)
+![Figure 5](figures/figure_05_negative_correlation_developmental.png)

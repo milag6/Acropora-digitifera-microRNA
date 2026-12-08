@@ -38,7 +38,9 @@ The workflow uses several related miRNA tables, and they are not the same thing.
 - `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12.xlsx`
   This is the later quantifier output generated after the mature-miRNA FASTA from Step 01 was reused.
 - `miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`
-  This is the simplified count matrix derived from the quantifier table. It is the matrix actually used by the miRNA limma workflow in Step 02.
+  This is the simplified count matrix from the original quantifier table.
+- `codex_miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`
+  This is the count matrix used for Step 02 and Table S5.
 
 In short, the workflow went:
 
@@ -60,14 +62,22 @@ These copied support files are kept in `dependencies/`.
 - `dependencies/miRNAs_expressed_all_samples_Adig_reads6_run13_41_12.xlsx`
   Full quantifier output after the renamed mature-miRNA FASTA was reused.
 - `dependencies/miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`
-  Simplified count matrix used in the miRNA limma workflow.
+  Simplified count matrix from the original quantifier output.
 - `dependencies/metadataAD.csv`
-  miRNA sample metadata.
+  Sample metadata accompanying the original count matrix.
+- `dependencies/codex_miRdeep_clean_Ashley.xlsx`
+  miRNA catalogue associated with the final differential-expression run.
+- `dependencies/codex_miRNAs_expressed_all_samples_Adig_reads6_run13_41_12_counts_for_R.xlsx`
+  Count matrix for the final miRNA limma analysis.
+- `dependencies/codex_metadataAD.csv`
+  Corresponding sample metadata for Step 02.
+- `dependencies/Table S5.xlsx`
+  Differential-expression status and adjusted p-value for the 159 catalogue miRNAs.
 - `dependencies/acropora_STAR_gene_counts.rn.tsv`
   RNA-seq gene count matrix.
 - `dependencies/samples.tsv`
   RNA-seq sample metadata.
-- `dependencies/2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
+- `dependencies/codex_2026_x2_5_miRNA_targets_new_names_psRNATargetJob-1764822458633784.xlsx`
   Target-prediction output generated with [psRNATarget](https://www.zhaolab.org/psRNATarget/analysis?function=3) and used in the correlation steps.
 - `dependencies/annotation_table.tsv`
   Annotation table used to attach protein-level annotation to targets, based on the *Acropora digitifera* annotation resource described at [iracooke/acropora_digitifera](https://github.com/iracooke/acropora_digitifera).
@@ -81,9 +91,9 @@ These copied support files are kept in `dependencies/`.
 - `figures/figure_04_miRNA_heatmap.png`
 - `figures/figure_05_negative_correlation_developmental.png`
 - `figures/figure_06_positive_correlation_developmental.png`
-- `figures/figure_s01_miRNA_mds_with_outlier.png`
-- `figures/figure_s02_negative_correlation_all_stages.png`
-- `figures/figure_s03_positive_correlation_all_stages.png`
+- `figures/figure_s02_miRNA_mds_with_outlier.png`
+- `figures/figure_s03_negative_correlation_all_stages.png`
+- `figures/figure_s04_positive_correlation_all_stages.png`
 
 ## External documentation
 

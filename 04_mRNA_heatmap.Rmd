@@ -4,7 +4,7 @@ output:
   github_document: default
 ---
 
-This step used the RNA-seq count table and RNA sample metadata to fit the mRNA limma-voom model and generate the final RNA heatmap used in the paper.
+This step used the RNA-seq count table and RNA sample metadata to fit the mRNA limma-voom model and plot the *A. digitifera* expression profiles in Figure 1A.
 
 For model-fitting details, see the [edgeR documentation](https://bioconductor.org/packages/release/bioc/html/edgeR.html) and the [limma documentation](https://bioconductor.org/packages/release/bioc/html/limma.html). For the heatmap layout, see the [ComplexHeatmap documentation](https://www.bioconductor.org/packages/release/bioc/html/ComplexHeatmap.html).
 
@@ -12,6 +12,7 @@ For model-fitting details, see the [edgeR documentation](https://bioconductor.or
 
 - `acropora_STAR_gene_counts.rn.tsv`
 - `samples.tsv`
+- `amil2.sqlite` for Figure 1B, from `shiny_data/amil2.sqlite` in the `shiny_data.tgz` archive listed by the [Brunner et al. DEView repository](https://github.com/iracooke/amil2_dev).
 
 ## 1. Load the RNA-seq count matrix and metadata
 
@@ -116,7 +117,9 @@ ttcols_df_rnaseq <- function(tt) {
 efit_colnames <- colnames(efit_all_RNASEQ)
 mRNA_efit <- topTable(efit_all_RNASEQ, number = 28000) |> dplyr::select(efit_colnames)
 
-F_test_sig <- topTable(efit2, number = 24298) |> ttcols_df_rnaseq()
+F_test_all <- topTable(efit2, number = Inf) |> ttcols_df_rnaseq()
+F_test_sig <- F_test_all[F_test_all$adj.P.Val < 0.05, , drop = FALSE]
+F_test_sig_adj05 <- F_test_sig
 
 f_test_sigfor_heatmap <- subset(mRNA_efit, rownames(mRNA_efit) %in% F_test_sig$mRNA)
 f_test_sigfor_heatmap_mRNA <- f_test_sigfor_heatmap
@@ -204,3 +207,181 @@ draw(selected_genes_with_prot_name_and_gene_name)
 ```
 
 ![](figures/figure_01_rna_heatmap.png)
+
+## 7. Save the mRNA objects for the correlation analyses
+
+```r
+saveRDS(
+  list(
+    f_test_sigfor_heatmap_mRNA = f_test_sigfor_heatmap_mRNA,
+    F_test_sig = F_test_sig,
+    F_test_sig_adj05 = F_test_sig_adj05
+  ),
+  file = "codex_stage2_objects.rds"
+)
+```
+
+## Figure 1B. Compare *A. millepora* expression
+
+Figure 1B used the variance-stabilised expression values available in the Brunner et al. (2026) DEView application for the sequence-supported *A. millepora* counterparts (Table S6). We averaged the samples available at each time point (2–6 samples) and z-transformed each transcript across the 26 time points. Both panels used the same colour scale for relative expression within each transcript.
+
+```r
+library(DBI)
+library(RSQLite)
+library(ComplexHeatmap)
+library(circlize)
+library(matrixStats)
+
+pdf_path <- "Figure_1_panel_B_Brunner_all_Figure1_matches.pdf"
+
+# Rows follow the submitted A. digitifera Figure 1 from top to bottom. Where
+# Brunner et al. plotted more than one A. millepora member of the same family,
+# those members are placed next to the corresponding A. digitifera row.
+genes <- data.frame(
+  label = c(
+    "LOC114956698 | GW182",
+    "LOC114946992 | TET2",
+    "LOC114962905 | DNMT1",
+    "LOC114948306 | Pumilio 1a",
+    "LOC114948306 | Pumilio 1b",
+    "LOC114976911 | DDX4 1",
+    "LOC114974405 | DDX4 2",
+    "LOC114955106 | PIWI 1",
+    "LOC114977349 | DNMT3A",
+    "LOC114962366 | Dicer1",
+    "LOC114951948 | Maelstrom",
+    "LOC114975592 | DMSP lyase",
+    "LOC114963790 | Trim71 A / LIN41",
+    "LOC114959356 | Homeobrain / ARX",
+    "LOC114961100 | Arylsulfatase*",
+    "LOC114962603 | SMAUG",
+    "LOC114967848 | TRIM56*",
+    "LOC114957338 | Snail 1",
+    "LOC114960121 | DGCR8",
+    "LOC114957493 | Piwi 2",
+    "LOC114953754 | Snail 2",
+    "LOC114965961 | SRRT 1",
+    "LOC114965961 | SRRT 2",
+    "LOC114971880 | Pumilio 2 (PUM3)"
+  ),
+  accession = c(
+    "XP_029189718.2", "XP_029179484.2", "XP_029197815.2",
+    "XP_029180703.2", "XP_029180704.2", "XP_044164157.1",
+    "XP_044168427.1", "XP_029187700.2", "XP_029213858.1",
+    "XP_029197160.2", "XP_044166539.1", "XP_029211599.2",
+    "XP_029198843.2", "XP_029193169.1", "XP_044173215.1",
+    "XP_029197445.1", "XP_029203736.2", "XP_029190577.2",
+    "XP_029194207.2", "XP_044168784.1", "XP_029185944.1",
+    "XP_044181962.1", "XP_044181963.1", "XP_044164192.1"
+  ),
+  stringsAsFactors = FALSE
+)
+
+con <- dbConnect(SQLite(), "amil2.sqlite")
+samples <- dbGetQuery(
+  con,
+  "SELECT sample, time_code, time, time_label FROM samples ORDER BY time, sample"
+)
+time_codes <- unique(samples$time_code)
+time_labels <- vapply(
+  time_codes,
+  function(code) samples$time_label[samples$time_code == code][1],
+  character(1)
+)
+values <- matrix(NA_real_, nrow = nrow(genes), ncol = length(time_codes))
+
+for (gene_index in seq_len(nrow(genes))) {
+  accession <- genes$accession[gene_index]
+  record <- dbGetQuery(con, sprintf("SELECT * FROM vst_counts WHERE gene = '%s'", accession))
+  if (nrow(record) != 1) stop(sprintf("Missing DEView transcript: %s", accession))
+  for (time_index in seq_along(time_codes)) {
+    sample_names <- as.character(samples$sample[samples$time_code == time_codes[time_index]])
+    values[gene_index, time_index] <- mean(as.numeric(record[1, sample_names]), na.rm = TRUE)
+  }
+}
+dbDisconnect(con)
+
+# Row-wise z-transformation makes the colour scale comparable to panel A while
+# retaining only the within-transcript temporal pattern.
+z <- (values - rowMeans(values)) / rowSds(values)[row(values)]
+rownames(z) <- genes$label
+colnames(z) <- time_labels
+
+column_split <- factor(
+  c(rep("Development", 10), rep("Planula", 4), rep("Introduced CCA", 12)),
+  levels = c("Development", "Planula", "Introduced CCA")
+)
+
+phase_colors <- c(
+  "Development" = "#2B95DF",
+  "Planula" = "#4CAF50",
+  "Introduced CCA" = "#E57373"
+)
+
+top_annotation <- HeatmapAnnotation(
+  phase = anno_block(
+    gp = gpar(fill = phase_colors, col = "#222222"),
+    labels = names(phase_colors),
+    labels_gp = gpar(col = "white", fontsize = 10.5)
+  ),
+  show_legend = FALSE,
+  annotation_height = unit(10, "mm")
+)
+
+bottom_annotation <- HeatmapAnnotation(
+  time = anno_text(
+    time_labels,
+    rot = 90,
+    gp = gpar(fontsize = 8.5),
+    just = "right"
+  ),
+  show_annotation_name = FALSE,
+  annotation_height = unit(19, "mm")
+)
+
+colour_scale <- colorRamp2(c(-4, 0, 4), c("#0000FF", "#FFFFFF", "#FF0000"))
+
+panel_b <- Heatmap(
+  z,
+  name = "Row Z-score",
+  col = colour_scale,
+  use_raster = FALSE,
+  cluster_rows = TRUE,
+  clustering_distance_rows = "pearson",
+  clustering_method_rows = "complete",
+  row_dend_side = "left",
+  row_dend_width = unit(11, "mm"),
+  cluster_columns = FALSE,
+  show_row_names = TRUE,
+  row_names_side = "right",
+  row_names_gp = gpar(fontsize = 7.2),
+  row_names_max_width = unit(50, "mm"),
+  column_split = column_split,
+  column_gap = unit(1.2, "mm"),
+  top_annotation = top_annotation,
+  bottom_annotation = bottom_annotation,
+  show_column_names = FALSE,
+  column_title = "Acropora millepora - Brunner et al. (2026) DEView",
+  column_title_gp = gpar(fontsize = 12, fontface = "bold"),
+  row_title = NULL,
+  width = unit(212, "mm"),
+  height = unit(101, "mm"),
+  rect_gp = gpar(col = "#F7F7F7", lwd = 0.35),
+  heatmap_legend_param = list(
+    at = c(-4, -2, 0, 2, 4),
+    labels = c("-4", "-2", "0", "2", "4"),
+    title_gp = gpar(fontsize = 8),
+    labels_gp = gpar(fontsize = 8),
+    grid_width = unit(3.5, "mm"),
+    legend_height = unit(28, "mm")
+  )
+)
+
+pdf(pdf_path, width = 841 / 72, height = 500 / 72, useDingbats = FALSE)
+draw(
+  panel_b,
+  heatmap_legend_side = "right",
+  padding = unit(c(5, 3, 4, 8), "mm")
+)
+dev.off()
+```
